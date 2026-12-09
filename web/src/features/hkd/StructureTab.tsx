@@ -11,7 +11,9 @@ import { axisLabel, useChartBase } from './hkdChart';
 import { Kpi, KpiStrip } from '@/shared/components/Kpi';
 import { ProtoBadge } from '@/shared/components/Proto';
 
-const COMPLIANCE_COLOR: Record<Compliance, string> = { COMPLIANT: C.compliant, MISSING_FILE: C.dueSoon, IN_DEBT: C.overdue, BOTH: C.danger };
+// Bốn nhóm tuân thủ là phân loại riêng (không phải mức ưu tiên), dùng sắc dịu hơn đèn giao thông để mảng màu lớn không chói.
+// Tương phản chữ trong cột: xanh 5,2:1, vàng 12:1 (chữ đậm), đỏ 4,8:1, đỏ sẫm 8,5:1.
+const COMPLIANCE_COLOR: Record<Compliance, string> = { COMPLIANT: '#2F7A50', MISSING_FILE: '#F2D16B', IN_DEBT: '#C8463F', BOTH: '#8A2B2B' };
 const COMPLIANCE_INK: Record<Compliance, string> = { COMPLIANT: '#fff', MISSING_FILE: C.dueSoonInk, IN_DEBT: '#fff', BOTH: '#fff' };
 
 /* ---------- Tab 2: Cơ cấu và tuân thủ ---------- */
@@ -34,7 +36,7 @@ export function StructureTab({ scope, dim, setDim }: { scope: string; dim: Dimen
         <Kpi label="Tổng HKD" value={d ? num(d.total) : <Skel w={80} h={28} />} />
         <Kpi label={COMPLIANCE_LABEL.COMPLIANT} value={d ? num(d.counts.COMPLIANT) : <Skel w={80} h={28} />} note={d && pct(d.counts.COMPLIANT, d.total)} />
         {COMPLIANCE_ORDER.filter((c) => c !== 'COMPLIANT').map((c) => (
-          <Kpi key={c} label={COMPLIANCE_LABEL[c]} value={d ? num(d.counts[c]) : <Skel w={80} h={28} />} tone={c === 'BOTH' ? 'danger' : undefined} />
+          <Kpi key={c} label={COMPLIANCE_LABEL[c]} value={d ? num(d.counts[c]) : <Skel w={80} h={28} />} />
         ))}
       </KpiStrip>
       <Panel
@@ -60,7 +62,7 @@ export function StructureTab({ scope, dim, setDim }: { scope: string; dim: Dimen
                   barWidth: '58%',
                   barMaxWidth: 28,
                   itemStyle: { color: COMPLIANCE_COLOR[c], borderColor: C.surface, borderWidth: 1 },
-                  label: { show: true, color: COMPLIANCE_INK[c], fontSize: 11, fontWeight: 600, formatter: (e: { value: number; dataIndex: number }) => (e.value / Math.max(d.rows[e.dataIndex].total, 1) > (mobile ? 0.22 : 0.09) ? num(e.value) : '') },
+                  label: { show: true, color: COMPLIANCE_INK[c], fontSize: 11, fontWeight: 500, formatter: (e: { value: number; dataIndex: number }) => (e.value / Math.max(d.rows[e.dataIndex].total, 1) > (mobile ? 0.22 : 0.09) ? num(e.value) : '') },
                   data: d.rows.map((r) => r.counts[c]),
                 })),
               }}

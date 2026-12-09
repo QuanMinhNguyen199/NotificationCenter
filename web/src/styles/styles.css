@@ -1307,6 +1307,17 @@ a { text-decoration: none; }
 .hkd-tab .charts { margin-top: 0; }
 .hkd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; padding: 1px; background: var(--border); border-radius: 8px; box-shadow: var(--shadow-card); }
 .hkd-kpi { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--surface); }
+/* Nhãn, số, ghi chú của các ô cùng hàng dùng chung hàng lưới (subgrid): nhãn dài xuống dòng
+   hay badge "Đề xuất" rơi xuống dòng dưới không đẩy số của riêng ô đó lệch khỏi các ô bên cạnh.
+   Bốn hàng: nhãn, số, dòng phụ (mục tiêu, có ở tab Hiệu quả gửi), ghi chú. Khoảng cách đặt bằng margin
+   thay cho row-gap để ô không có dòng phụ không bị thừa khoảng trống ở hàng rỗng. */
+@supports (grid-template-rows: subgrid) {
+  .hkd-kpis { grid-auto-rows: auto; }
+  :root .hkd-kpis > .hkd-kpi.hkd-kpi { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  .hkd-kpi > * { align-self: start; }
+  .hkd-kpi > * + * { margin-top: 6px; }
+  .shell--mobile .hkd-kpi > * + * { margin-top: 4px; }
+}
 .hkd-kpis > .hkd-kpi:first-child { border-radius: 7px 0 0 7px; }
 .hkd-kpis > .hkd-kpi:last-child { border-radius: 0 7px 7px 0; }
 .shell--mobile .hkd-kpis > .hkd-kpi { border-radius: 0; }
@@ -1678,6 +1689,7 @@ html[data-bp="mobile"] ::-webkit-scrollbar { display: none; width: 0; height: 0;
 .choice-select.choice-select--w190 { width: 190px; }
 .choice-select.choice-select--w200 { width: 200px; }
 .choice-select.choice-select--w210 { width: 210px; }
+.choice-select.choice-select--w230 { width: 230px; }
 .choice-select.choice-select--min168 { min-width: 168px; }
 .choice-select.choice-select--min200 { min-width: 200px; }
 .choice-select.hkd-tab-select { margin-bottom: 16px; }
@@ -1788,3 +1800,42 @@ html[data-bp="mobile"] ::-webkit-scrollbar { display: none; width: 0; height: 0;
 .rem-open svg { width: 16px; height: 16px; }
 @media (max-width: 767px) { .rem-rate { justify-content: flex-start; } .rem-open { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .rem-row > * { transition: none; } }
+
+/* ---------- Quản lý HKD: đối chiếu hóa đơn với sổ doanh thu ---------- */
+/* Ô cao thấp khác nhau (1–3 hóa đơn): căn trên để tên hộ, địa bàn và tiền cùng một hàng đọc. */
+.inv-table .data-table td { vertical-align: top; }
+.inv-lines { max-width: 300px; }
+.inv-lines ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.inv-lines li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 14px; }
+.inv-lines__no { font-weight: 500; font-variant-numeric: tabular-nums; }
+.inv-lines__meta { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-lines li .num { white-space: nowrap; }
+.inv-lines__more { margin: 2px 0 0; color: var(--faint); font-size: 14px; }
+.inv-lines__summary { margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.inv-total { display: inline-flex; flex-direction: column; align-items: flex-end; line-height: 1.35; }
+.inv-total .num { font-weight: 600; white-space: nowrap; }
+.inv-total small { color: var(--faint); font-size: 13px; white-space: nowrap; }
+.inv-flag { margin-top: 4px; }
+.inv-open { align-self: flex-start; }
+
+.inv-detail { display: flex; flex-direction: column; gap: 12px; }
+.inv-detail__facts { margin: 0; color: var(--text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
+.inv-detail__sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.inv-detail__sum > div { background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.inv-detail__value { font-size: 20px; font-weight: 600; color: var(--text); white-space: nowrap; }
+@media (max-width: 767px) { .inv-detail__value { font-size: 18px; } .inv-detail__sum > div { padding: 10px 12px; } }
+.inv-detail .caption-line { margin: 0; }
+/* Bảng riêng (không dùng .mini-table): 3 cột hẹp vừa 375px nên không xếp dọc như bảng nhỏ khác trên mobile. */
+.inv-detail__table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.inv-detail__table th, .inv-detail__table td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.inv-detail__table th:first-child { text-align: left; }
+.inv-detail__table thead th { font-weight: 600; font-size: 13px; color: var(--text); }
+.inv-detail__table tbody th { font-weight: 500; }
+/* Danh sách dài cuộn trong panel: giữ tiêu đề cột trong tầm nhìn. */
+.inv-detail__table thead th { position: sticky; top: -24px; background: var(--surface); z-index: 1; box-shadow: inset 0 -1px 0 var(--border); }
+.inv-detail__table td:nth-child(2) { text-align: left; color: var(--text-secondary); }
+.inv-detail__table thead th:nth-child(2) { text-align: left; }
+.inv-detail__table tbody th { font-variant-numeric: tabular-nums; }
+.inv-detail__table tfoot th, .inv-detail__table tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--border); }
+@media (max-width: 767px) { .inv-detail__table thead th { top: -16px; } }
+

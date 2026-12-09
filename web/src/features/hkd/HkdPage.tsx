@@ -17,6 +17,7 @@ import { StructureTab } from './StructureTab';
 import { DebtTab } from './DebtTab';
 import { SupportTab } from './SupportTab';
 import { RemindersTab } from './RemindersTab';
+import { InvoiceTab } from './InvoiceTab';
 
 function ObligationsList() {
   const { p, set, openDetail, closeDetail } = useStatsParams();
@@ -34,6 +35,7 @@ const TABS = [
   { key: 'chi-tieu', label: 'Chỉ tiêu hằng ngày' },
   { key: 'co-cau', label: 'Cơ cấu và tuân thủ' },
   { key: 'no-thue', label: 'Nợ thuế' },
+  { key: 'hoa-don', label: 'Đối chiếu hóa đơn' },
   ...(FEATURES.hkdSupport ? [{ key: 'ho-tro', label: 'Hỗ trợ HKD' }] : []),
   { key: 'nhac-viec', label: 'Hiệu quả nhắc việc' },
   { key: 'danh-sach', label: 'Danh sách nghĩa vụ' },
@@ -55,6 +57,7 @@ export default function HkdPage() {
     key === 'danh-sach' ? <ObligationsList /> : key === 'hoi-dap-ai' ? <AiQaTab scope={scope} /> : key === 'chi-tieu' ? <DailyTab scope={scope} />
       : key === 'co-cau' ? <StructureTab scope={scope} dim={dim} setDim={(v) => set({ chieu: v === 'ward' ? '' : v })} />
         : key === 'no-thue' ? <DebtTab scope={scope} scopeName={scopeLabel(scope)} />
+          : key === 'hoa-don' ? <InvoiceTab key={scope} scope={scope} scopeName={scopeLabel(scope)} />
           : key === 'nhac-viec' ? <RemindersTab scope={scope} />
             : <SupportTab scope={scope} />;
 
@@ -76,7 +79,7 @@ export default function HkdPage() {
       </> : <ViewTabs
         value={tab}
         onValueChange={(k) => set({ muc: k === TABS[0].key ? '' : k })}
-        // Cả 7 tab đều lọc theo phạm vi nên phạm vi đứng cùng hàng tab, sát phải.
+        // Mọi tab đều lọc theo phạm vi nên phạm vi đứng cùng hàng tab, sát phải.
         extra={scopeControl}
         items={TABS.map((t) => ({ key: t.key, label: t.label, children: tab === t.key ? body(t.key) : null }))}
       />}

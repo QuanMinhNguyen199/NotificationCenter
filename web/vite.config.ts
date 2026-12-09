@@ -11,7 +11,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), chartColorsApi()],
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
   // Listen on every interface and allow VS Code / Dev Tunnels forwarded hosts
-  server: { host: true, allowedHosts: ['.devtunnels.ms'] },
+  server: { host: true, port: 5200, allowedHosts: ['.devtunnels.ms'] },
   // Tách thư viện nền thành chunk riêng: chunk chính nhỏ hơn và trình duyệt giữ cache khi code ứng dụng đổi.
   // ECharts đã tách riêng qua dynamic import (shared/components/Chart.tsx).
   build: {

@@ -9,7 +9,7 @@ import { chartMotion } from '@/shared/lib/motion';
 import { C } from '@/shared/theme';
 import { useChartColorVersion } from '@/dev/chartPalette';
 
-const axisLabel = { color: C.faint, fontSize: 12, fontFamily: 'Inter Variable, Inter, sans-serif' };
+const axisLabel = { color: C.faint, fontSize: 12, fontFamily: 'Inter Variable, Inter, sans-serif', formatter: (v: string | number) => (typeof v === 'number' ? num(v) : v) }; // 3.500 thay cho 3,500 mặc định của ECharts
 
 /** Cột tổng phát sinh theo ngày + đường Đã gửi Noti của cùng tập ngày đó. */
 export function TrendChart({ s, day, onPickDay, onShowList, emptyText }: { s?: Summary; day: string | null; onPickDay: (d: string | null) => void; onShowList: (d: string) => void; emptyText?: string }) {

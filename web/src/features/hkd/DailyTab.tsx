@@ -27,7 +27,7 @@ export function DailyTab({ scope }: { scope: string }) {
         <Kpi proposal info="So sánh với trung bình 7 ngày trước là cách đọc do nhóm thiết kế chọn." label="Tờ khai tiếp nhận hôm nay" value={d ? num(d.today.received) : <Skel w={80} h={28} />} note={d && `Trung bình 7 ngày trước: ${num(Math.round(d.avg7))}`} />
         <Kpi proposal info="Kỳ 30 ngày và công thức tỷ lệ xử lý thành công là diễn giải của nhóm thiết kế." label="Tỷ lệ xử lý thành công" value={d ? pct(d.okRate * 100, 100) : <Skel w={80} h={28} />} note="30 ngày" />
         <Kpi proposal info="Công thức: hồ sơ phải nộp đã nộp trên hồ sơ phải nộp, kỳ 30 ngày. Là diễn giải của nhóm thiết kế." label="Tỷ lệ nộp thuế theo hồ sơ" value={d ? pct(d.paidRate * 100, 100) : <Skel w={80} h={28} />} note="Hồ sơ đã nộp, 30 ngày gần nhất" />
-        <Kpi label="Số HKD sử dụng app, chưa nộp tờ khai" value={d ? num(d.appMissing) : <Skel w={80} h={28} />} note={d && `Trên ${num(d.registered)} hộ sử dụng app`} tone="danger" />
+        <Kpi label="Số HKD sử dụng app, chưa nộp tờ khai" value={d ? num(d.appMissing) : <Skel w={80} h={28} />} note={d && `Trên ${num(d.registered)} hộ sử dụng app`} />
       </KpiStrip>
       <div className="charts charts--even">
         <Panel title="Tờ khai theo ngày" className="dashboard-card--static">
@@ -71,7 +71,8 @@ export function DailyTab({ scope }: { scope: string }) {
                   axisTick: { show: false }, axisLine: { lineStyle: { color: C.grid } },
                 },
                 yAxis: { type: 'value', axisLabel, splitLine: { lineStyle: { color: C.grid } } },
-                series: [{ name: 'Số hộ', type: 'bar', data: d.weeks.map((w) => w.value), itemStyle: { color: C.overdue }, barMaxWidth: 22 }],
+                // Tuần gần nhất mang màu brand, các tuần trước trung tính: mắt đọc ngay con số hiện tại.
+                series: [{ name: 'Số hộ', type: 'bar', data: d.weeks.map((w, i) => ({ value: w.value, itemStyle: { color: i === d.weeks.length - 1 ? C.brand : C.control } })), barMaxWidth: 22 }],
               }}
             />
           )}

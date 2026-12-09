@@ -86,7 +86,10 @@ const hkds: Hkd[] = Array.from({ length: taxpayers.length + EXTRA }, (_, id) => 
   };
 });
 
-export const complianceOf = (h: Pick<Hkd, 'fileMissing' | 'payMissing'>): Compliance =>
+/** Địa bàn và doanh thu năm của một NNT (id theo danh sách NNT), cho các mock khác dùng chung. */
+export const hkdFacts = (id: number) => ({ ward: hkds[id].ward, revenue: hkds[id].revenue, officer: hkds[id].officer });
+
+export const complianceOf =(h: Pick<Hkd, 'fileMissing' | 'payMissing'>): Compliance =>
   h.fileMissing && h.payMissing ? 'BOTH' : h.fileMissing ? 'MISSING_FILE' : h.payMissing ? 'IN_DEBT' : 'COMPLIANT';
 
 /* ---------- Phạm vi: cơ sở / tổ / cán bộ, giống màn Thống kê ---------- */

@@ -33,7 +33,7 @@ export function SupportTab({ scope }: { scope: string }) {
         <Kpi proposal label="Đã giải quyết" info="đếm yêu cầu đã giải quyết trong tập yêu cầu tiếp nhận 30 ngày; tỷ lệ tính trên tổng yêu cầu trong phạm vi đang xem, không cộng yêu cầu từ chối." value={d ? num(d.resolved) : <Skel w={80} h={28} />} note={d && `${pct(d.resolved, d.total)} trên ${num(d.total)} yêu cầu, ngoài ra ${num(d.rejected)} từ chối`} />
         <Kpi proposal label="Yêu cầu tiếp nhận" info="tổng yêu cầu tiếp nhận trong 30 ngày, thuộc phạm vi đang chọn; bao gồm tất cả trạng thái." value={d ? num(d.total) : <Skel w={80} h={28} />} note="30 ngày" />
         <Kpi proposal label="Đang xử lý" info="cộng yêu cầu mới tiếp nhận và yêu cầu đang xử lý. Chưa bao gồm yêu cầu chờ HKD bổ sung; cách gộp này chưa được nghiệp vụ xác nhận." value={d ? num(d.open) : <Skel w={80} h={28} />} note="Gồm mới tiếp nhận và đang xử lý" />
-        <Kpi proposal label="Chờ HKD bổ sung" info="đếm yêu cầu có trạng thái chờ bổ sung trong tập yêu cầu tiếp nhận 30 ngày, thuộc phạm vi đang chọn." value={d ? num(d.needMore) : <Skel w={80} h={28} />} tone="danger" />
+        <Kpi proposal label="Chờ HKD bổ sung" info="đếm yêu cầu có trạng thái chờ bổ sung trong tập yêu cầu tiếp nhận 30 ngày, thuộc phạm vi đang chọn." value={d ? num(d.needMore) : <Skel w={80} h={28} />} />
         <Kpi proposal label="Thời gian xử lý trung bình" info="trung bình thời gian của yêu cầu đã giải quyết hoặc từ chối. Thời gian hiện được sinh giả lập; mốc bắt đầu, kết thúc và việc có tính yêu cầu từ chối cần nghiệp vụ xác nhận." value={d ? hours(d.avgHours) : <Skel w={80} h={28} />} note="Tính cả yêu cầu từ chối" />
       </KpiStrip>
       {table('Theo cán bộ', d?.officers ?? [], 'Cán bộ')}

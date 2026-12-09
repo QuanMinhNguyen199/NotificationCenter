@@ -41,7 +41,7 @@ Cần Node.js 22 trở lên.
 ```bash
 cd web
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5200
 ```
 
 | Lệnh | Việc |
@@ -51,7 +51,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Chạy thử bản đã đóng gói |
 | `npm run lint` | Kiểm tra code bằng Oxlint |
 
-Để chia sẻ qua VS Code port forwarding hoặc Dev Tunnels, dùng `npm run build` rồi `npm run preview -- --port 5173`: bản phát triển có quá nhiều request nhỏ nên tunnel thường không tải hết.
+Để chia sẻ qua VS Code port forwarding hoặc Dev Tunnels, dùng `npm run build` rồi `npm run preview -- --port 5200`: bản phát triển có quá nhiều request nhỏ nên tunnel thường không tải hết.
 
 ## Triển khai
 

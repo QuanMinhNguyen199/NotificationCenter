@@ -22,6 +22,8 @@ import { useRoute } from '@/shared/lib/router';
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
 const Status = ({ active }: { active: boolean }) => <StatusPill tone={active ? 'success' : 'neutral'}>{active ? 'Hoạt động' : 'Tạm khóa'}</StatusPill>;
+/** Trong danh sách, đa số tài khoản đang hoạt động: chỉ gắn nhãn dòng khác biệt; số tạm khóa ghi một lần ở đầu trang. */
+const ListStatus = ({ active }: { active: boolean }) => (active ? null : <Status active={false} />);
 
 /* ---------- Đổi quyền một tài khoản ---------- */
 
@@ -274,7 +276,7 @@ function Group({ title, rows, canEdit, actorId, onEdit }: { title: string; rows:
     },
     { title: 'Vai trò', key: 'r', width: 170, render: (_, a) => ROLE_LABEL[a.role] },
     { title: 'NNT phụ trách', key: 't', width: 140, align: 'right', render: (_, a) => <span className="num">{a.taxpayers ? num(a.taxpayers) : '—'}</span> },
-    { title: 'Trạng thái', key: 's', width: 140, render: (_, a) => <Status active={a.active} /> },
+    { title: 'Trạng thái', key: 's', width: 140, render: (_, a) => <ListStatus active={a.active} /> },
     ...(canEdit ? [{ title: <span className="sr-only">Thao tác</span>, key: 'a', width: 130, align: 'right' as const, render: (_: unknown, a: AccountRow) => edit(a) }] : []),
   ];
 
@@ -307,7 +309,7 @@ function Group({ title, rows, canEdit, actorId, onEdit }: { title: string; rows:
                     {a.taxpayers ? ` · ${num(a.taxpayers)} NNT` : ''}
                   </span>
                 </span>
-                <Status active={a.active} />
+                <ListStatus active={a.active} />
                 {editable(a) && <ChevronRight className="m-card__chev" aria-hidden="true" />}
               </div>
             </article>
@@ -369,7 +371,7 @@ export default function AccountsPage() {
           <h1 className="sr-only">Tài khoản</h1>
           <p className="page-head__sub page-head__meta page-meta">
             <span>{role === 'base' ? UNITS[0].name : `${teamName(team)}, ${UNITS[0].name}`}</span>
-            {q.data ? <span className="num">{q.data.length} tài khoản</span> : <Skel w={90} h={14} />}
+            {q.data ? <span className="num">{q.data.length} tài khoản{q.data.some((a) => !a.active) ? ` · ${q.data.filter((a) => !a.active).length} tạm khóa` : ', tất cả đang hoạt động'}</span> : <Skel w={90} h={14} />}
             {!canEditAccounts && <StatusPill tone="neutral">Chỉ xem</StatusPill>}
           </p>
         </div>

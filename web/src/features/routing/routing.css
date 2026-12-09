@@ -55,7 +55,7 @@ button.rt-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -
 .rt-tabpad { padding-top: 14px; }
 .rt-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .rt-open-hkd { margin-top: 14px; }
-.rt-missing { color: var(--text-muted); font-style: italic; }
+.rt-missing { color: var(--text-muted); }
 .rt-draft-head { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
 .rt-draft-head span { color: var(--text-muted); }
 
