@@ -4,16 +4,9 @@
 import { fetchDaily, fetchStructure, fetchSupport } from '@/features/hkd/hkdApi';
 import { orgSnapshot } from '@/shared/api/mockApi';
 import { TEAMS } from '@/shared/data/org';
+import { seededRandom } from '@/shared/lib/random';
 
 const wait = (ms = 380) => new Promise((r) => setTimeout(r, ms));
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export const OWN_UNIT = 'A';
 /** 25 Thuế cơ sở trên địa bàn thành phố. Mã nội bộ A … Y, tên hiển thị đánh số 1 … 25. */
@@ -47,7 +40,7 @@ export interface UnitRow {
 }
 
 // Hệ số giả lập cố định theo đơn vị; tạo một lần để mọi lần gọi trả cùng số.
-const rand = rng(28102026);
+const rand = seededRandom(28102026);
 const SHAPE = UNIT_IDS.map((id) => ({
   id,
   size: 0.55 + rand() * 1.05,
@@ -134,7 +127,7 @@ export async function fetchOfficerPerf(): Promise<OfficerPerf[]> {
   const [support, ...dailies] = await Promise.all([fetchSupport('ALL'), ...officers.map((o) => fetchDaily(o.id))]);
   return officers.map((o, i) => {
     const sup = support.officers.find((r) => r.name === o.name);
-    const r = rng([...o.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+    const r = seededRandom([...o.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
     const h = sup?.avgHours ?? null;
     return {
       id: o.id,

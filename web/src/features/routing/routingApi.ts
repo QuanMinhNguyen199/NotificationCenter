@@ -4,6 +4,7 @@ import { taxpayers } from '@/shared/data/mock';
 import { isWorkday } from '@/shared/lib/workdays';
 import { STAFF, TEAMS, officerOf } from '@/shared/data/org';
 import type { Taxpayer } from '@/shared/data/types';
+import { seededRandom } from '@/shared/lib/random';
 
 const wait = (ms = 600) => new Promise((r) => setTimeout(r, ms));
 
@@ -86,15 +87,7 @@ export interface RoutingCase {
 
 /* ---------- Sinh dữ liệu tất định ---------- */
 
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const rand = rng(28102026);
+const rand = seededRandom(28102026);
 const between = (a: number, b: number) => a + rand() * (b - a);
 
 const teamOfTaxpayer = (id: number) => STAFF.find((s) => s.id === officerOf[id])?.team ?? 'T1';
@@ -382,7 +375,7 @@ export interface BellItem {
 // Dấu hiệu bất thường (đề xuất): hộ chuyển sang quá hạn hoặc doanh thu vượt ngưỡng dùng hóa đơn, trong 24 giờ qua.
 interface AbnormalSeed { id: string; kind: 'OVERDUE' | 'THRESHOLD'; at: string; taxpayerId: number }
 function buildAbnormal(): AbnormalSeed[] {
-  const r = rng(24102026);
+  const r = seededRandom(24102026);
   const out: AbnormalSeed[] = [];
   const isOver = (t: Taxpayer) => t.filePriority === 'OVERDUE' || t.payPriority === 'OVERDUE';
   const push = (id: number, kind: 'OVERDUE' | 'THRESHOLD') => {

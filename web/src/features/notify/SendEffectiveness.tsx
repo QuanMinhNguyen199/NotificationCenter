@@ -8,14 +8,13 @@ import { dm, dmy, num } from '@/shared/lib/format';
 import { chartMotion } from '@/shared/lib/motion';
 import { useBreakpoint, useReducedMotion } from '@/shared/lib/useMedia';
 import { C } from '@/shared/theme';
+import { CHART_FONT as FONT, axisLabel } from '@/shared/lib/chart';
 import { TARGETS, fetchEffectiveness, type EffectDay, type Effectiveness } from './notifyPlanApi';
 import './notify.css';
 import { DEMO_TODAY } from '@/shared/lib/demoClock';
 import { InfoTip } from '@/shared/components/InfoTip';
 import { Kpi, KpiStrip } from '@/shared/components/Kpi';
 
-const FONT = 'Inter Variable, Inter, sans-serif';
-const axisLabel = { color: C.faint, fontSize: 12, fontFamily: FONT, formatter: (v: string | number) => (typeof v === 'number' ? num(v) : v) }; // 3.500 thay cho 3,500 mặc định của ECharts
 const pctFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const p1 = (v: number) => `${pctFmt.format(v)}%`;
 const rate = (a: number, b: number) => (b ? (a / b) * 100 : 0);

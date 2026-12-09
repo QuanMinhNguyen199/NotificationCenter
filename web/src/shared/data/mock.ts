@@ -1,17 +1,9 @@
 // Dữ liệu minh họa theo mục 5 của đặc tả. Mọi tổng hiển thị được tính lại từ các dòng ở đây.
 import type { DeliveryStatus, GroupCode, Notification, Priority, SendRun, SendStatus, Taxpayer, Unit } from './types';
 import type { HkdStatusCode } from './hkdStatus';
+import { seededRandom } from '@/shared/lib/random';
 
-function rng(seed: number) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const rand = rng(20261028);
+const rand = seededRandom(20261028);
 const pick = <T,>(arr: readonly T[]) => arr[Math.floor(rand() * arr.length)];
 function shuffle<T>(arr: T[]) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -191,7 +183,7 @@ FORCED.forEach((f) => {
 // Thời điểm xử lý minh họa: rải đều trong khung 06:00–09:55 của ngày phát sinh, theo thứ tự tạo.
 // iHanoi xác nhận giao sau 1–20 phút, đa số dưới 5 phút (bộ sinh số riêng để không đổi các tổng ở trên).
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
-const lag = rng(28102026);
+const lag = seededRandom(28102026);
 for (const day of DAYS) {
   const rows = notifications.filter((n) => n.createdAt.startsWith(day.date));
   rows.forEach((n, k) => {

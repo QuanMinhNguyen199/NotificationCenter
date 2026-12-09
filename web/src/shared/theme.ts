@@ -47,5 +47,11 @@ export const C = {
   info: '#2563EB',
   /** Nhóm "Đã tuân thủ đầy đủ": xanh lá đậm hơn inTerm để mang chữ trắng (5,0:1). */
   compliant: '#15803D',
+  // Bốn nhóm tuân thủ (tab Cơ cấu và tuân thủ): sắc dịu hơn đèn giao thông để mảng màu lớn không chói.
+  // Chữ nhãn trên từng đoạn: trắng trên xanh 5,22:1, trên đỏ 4,77:1, trên đỏ sẫm 8,53:1; chữ đậm trên vàng 11,99:1.
+  complianceOk: '#2F7A50',
+  complianceMissingFile: '#F2D16B',
+  complianceInDebt: '#C8463F',
+  complianceBoth: '#8A2B2B',
 };
 

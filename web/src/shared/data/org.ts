@@ -2,6 +2,7 @@
 // Không có trong mục 5 đặc tả; dùng để thể hiện phạm vi xem theo 3 cấp tài khoản.
 import { taxpayers } from './mock';
 import type { Staff, Team } from './types';
+import { seededRandom } from '@/shared/lib/random';
 
 export const TEAMS: Team[] = [
   { id: 'T1', name: 'Tổ 1' },
@@ -32,16 +33,8 @@ const LOAD: [string, number][] = [
   ['trang', 740], ['nam', 810], ['oanh', 750],
 ];
 
-// Bộ sinh số riêng để không làm lệch dữ liệu minh họa trong mock.ts.
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const rand = rng(31102026);
+// Hạt giống riêng để không làm lệch dữ liệu minh họa trong mock.ts.
+const rand = seededRandom(31102026);
 const ids = taxpayers.map((t) => t.id);
 for (let i = ids.length - 1; i > 0; i--) {
   const j = Math.floor(rand() * (i + 1));

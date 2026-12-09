@@ -12,9 +12,8 @@ import { Kpi, KpiStrip } from '@/shared/components/Kpi';
 import { ProtoBadge } from '@/shared/components/Proto';
 
 // Bốn nhóm tuân thủ là phân loại riêng (không phải mức ưu tiên), dùng sắc dịu hơn đèn giao thông để mảng màu lớn không chói.
-// Tương phản chữ trong cột: xanh 5,2:1, vàng 12:1 (chữ đậm), đỏ 4,8:1, đỏ sẫm 8,5:1.
-const COMPLIANCE_COLOR: Record<Compliance, string> = { COMPLIANT: '#2F7A50', MISSING_FILE: '#F2D16B', IN_DEBT: '#C8463F', BOTH: '#8A2B2B' };
-const COMPLIANCE_INK: Record<Compliance, string> = { COMPLIANT: '#fff', MISSING_FILE: C.dueSoonInk, IN_DEBT: '#fff', BOTH: '#fff' };
+const COMPLIANCE_COLOR: Record<Compliance, string> = { COMPLIANT: C.complianceOk, MISSING_FILE: C.complianceMissingFile, IN_DEBT: C.complianceInDebt, BOTH: C.complianceBoth };
+const COMPLIANCE_INK: Record<Compliance, string> = { COMPLIANT: C.onFill, MISSING_FILE: C.dueSoonInk, IN_DEBT: C.onFill, BOTH: C.onFill };
 
 /* ---------- Tab 2: Cơ cấu và tuân thủ ---------- */
 

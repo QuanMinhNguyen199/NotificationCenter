@@ -3,6 +3,8 @@ const intFmt = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 const pctFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export const num = (n: number) => intFmt.format(n);
+/** Số tiền đủ từng đồng: "1.250.000 đ". */
+export const vnd = (n: number) => `${num(n)} đ`;
 export const pct = (part: number, whole: number) => (whole === 0 ? '—' : `${pctFmt.format((part / whole) * 100)}%`);
 
 const pad = (n: number) => String(n).padStart(2, '0');

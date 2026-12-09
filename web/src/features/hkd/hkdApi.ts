@@ -7,17 +7,10 @@ import { PERIOD, taxpayers } from '@/shared/data/mock';
 import { officerOf, TEAMS } from '@/shared/data/org';
 import type { Priority } from '@/shared/data/types';
 import { fetchConfig, orgSnapshot } from '@/shared/api/mockApi';
+import { seededRandom } from '@/shared/lib/random';
 
 const wait = (ms = 420) => new Promise((r) => setTimeout(r, ms));
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const rand = rng(6112026);
+const rand = seededRandom(6112026);
 const pickW = <T,>(items: readonly T[], weights: readonly number[]) => {
   let r = rand() * weights.reduce((a, b) => a + b, 0);
   for (let i = 0; i < items.length; i++) if ((r -= weights[i]) <= 0) return items[i];
@@ -94,20 +87,21 @@ export const complianceOf =(h: Pick<Hkd, 'fileMissing' | 'payMissing'>): Complia
 
 /* ---------- Phạm vi: cơ sở / tổ / cán bộ, giống màn Thống kê ---------- */
 
-function owners(scope: string): Set<string> | null {
+/** Cán bộ thuộc phạm vi (cơ sở / tổ / cán bộ); null nghĩa là toàn cơ sở. */
+export function scopeOwners(scope: string): Set<string> | null {
   if (scope === 'ALL') return null;
   if (TEAMS.some((t) => t.id === scope)) return new Set(orgSnapshot().filter((s) => s.team === scope).map((s) => s.id));
   return new Set([scope]);
 }
 const inScope = (scope: string) => {
-  const o = owners(scope);
+  const o = scopeOwners(scope);
   return o ? hkds.filter((h) => o.has(h.officer)) : hkds;
 };
 /** Đơn vị so sánh theo phạm vi: toàn cơ sở thì so các tổ, một tổ thì so các cán bộ. */
 function units(scope: string): { id: string; name: string; officers: Set<string> }[] {
   const staff = orgSnapshot();
   if (scope === 'ALL') return TEAMS.map((t) => ({ id: t.id, name: t.name, officers: new Set(staff.filter((s) => s.team === t.id).map((s) => s.id)) }));
-  const o = owners(scope)!;
+  const o = scopeOwners(scope)!;
   return staff.filter((s) => o.has(s.id) && s.role === 'officer').map((s) => ({ id: s.id, name: s.name, officers: new Set([s.id]) }));
 }
 
@@ -207,7 +201,7 @@ const requests = Array.from({ length: 1450 }, (_, i) => {
 
 export async function fetchSupport(scope: string) {
   await wait();
-  const o = owners(scope);
+  const o = scopeOwners(scope);
   const rows = o ? requests.filter((r) => o.has(r.officer)) : requests;
   const count = (st: RequestStatus) => rows.filter((r) => r.status === st).length;
   const done = rows.filter((r) => r.hours !== null);
