@@ -70,11 +70,11 @@ Người dùng yêu cầu 4 nhóm chức năng và đồng ý làm bằng mock t
 
 ## Brand Commitments
 
-- Tên sản phẩm trên UI: **Quản trị thông báo**.
+- Tên sản phẩm trên UI: **Quản trị Hộ Kinh Doanh**.
 - Logo: biểu trưng Thuế thành phố Hà Nội (`logo/images.jpg`, bản tròn nền trong suốt ở `web/public/logo-thue-ha-noi.png`, favicon `web/public/favicon.png`), kèm dòng "Thuế thành phố Hà Nội" dưới tên sản phẩm.
 - Brand theo logo (03/11/2026): đỏ **Pantone 199 C `#D50032`** / hover `#B5002B` / active `#950023` / subtle `#FDF0F3`; vàng **Pantone 108 C `#FEDB00`** chỉ dùng trên nền đỏ đậm (mục đang mở ở sidebar). Mã Pantone là màu gần nhất đo từ ảnh logo, **chưa đối chiếu cẩm nang nhận diện chính thức**; các bậc hover/active/subtle pha từ 199 C. Phần còn lại giữ token 02/11/2026: nền app `#F8F8FF` (Ghost White, từ 16/11/2026), card `#FFFFFF`, viền `#E2E8F0` / hover `#94A3B8`; chữ `#0F172A` / `#64748B`; success `#10B981`, warning `#F59E0B`, danger `#7F1D1D`. Chữ trên màu dùng cặp tương phản đã mô tả tại mục “Màu và phản hồi hiện hành” trong DESIGN.md.
 - Phong cách corporate theo mẫu cập nhật 02/11/2026: card dashboard bo 12px, bóng nhẹ khi nghỉ; hover viền Slate 400, bóng nổi và nâng 2px. Nút chính chữ trắng, hover Red 700, active Red 800 và scale 0,98. Đây là yêu cầu thay thế quy tắc flat trước đó.
-- Sidebar desktop 272px (tăng từ 240px ngày 04/11/2026: logo 40px, tên 16px, mục điều hướng 15px cao 46px kèm icon 18px); nút thu gọn đặt cạnh logo; thu gọn là ẩn hẳn. Khi ẩn, hover-peek từ nút mở trên topbar hoặc mép trái (đè lên nội dung, không đẩy layout). Mobile: bottom nav theo các màn được phép xem (tối đa 7 mục với lãnh đạo cơ sở; từ 6 mục chữ nhỏ 11px, một dòng).
+- Sidebar desktop 272px (tăng từ 240px ngày 04/11/2026: logo 36px, tên 14px đậm một dòng (đổi 18/12/2026 khi tên thành "Quản trị Hộ Kinh Doanh"; trước đó logo 40px, tên 16px), mục điều hướng 15px cao 46px kèm icon 18px); nút thu gọn đặt cạnh logo; thu gọn là ẩn hẳn. Khi ẩn, hover-peek từ nút mở trên topbar hoặc mép trái (đè lên nội dung, không đẩy layout). Mobile: bottom nav theo các màn được phép xem (tối đa 7 mục với lãnh đạo cơ sở; từ 6 mục chữ nhỏ 11px, một dòng).
 - **Đỏ chỉ cho "của mình" hoặc "cần xử lý" (unslop polish 09/12/2026, người dùng duyệt):** số KPI chỉ tô đỏ khi là quá hạn, thất bại hoặc danh sách phải đi nhắc; biểu đồ một chuỗi để cột trung tính `#CBD5E1`, chỉ mốc hiện tại hoặc đơn vị đang xem mang đỏ brand (giống xếp hạng 25 cơ sở). Trục biểu đồ ghi số kiểu `3.500`. Danh sách chỉ gắn nhãn trạng thái cho dòng khác biệt (Tài khoản: chỉ "Tạm khóa"). Biểu đồ tuân thủ dùng bảng màu dịu riêng (`#2F7A50`, `#F2D16B`, `#C8463F`, `#8A2B2B`), không đổi màu đèn giao thông của mức ưu tiên.
 - Hover lift áp cho card dashboard và mục điều hướng sidebar; tắt dịch chuyển khi prefers-reduced-motion.
 - Không có công tắc giả lập trạng thái trong giao diện. Lần tải đầu hiện skeleton; đổi bộ lọc thì vùng kết quả giữ số cũ, làm mờ và tạm khóa bấm tới khi có số mới (05/11/2026, để giữ vị trí đọc và cấu trúc ổn định).
@@ -144,6 +144,12 @@ Theo yêu cầu gộp chức năng trùng của người dùng, điều hướng
 
 Theo yêu cầu người dùng, mục Nợ thuế bỏ báo cáo định kỳ và hai bảng đơn vị/địa bàn. Biểu đồ toàn chiều ngang có bộ lọc lũy kế tháng, quý, năm và kỳ kết thúc; Excel xuất đúng kỳ/phạm vi đang xem. Thay mô tả báo cáo định kỳ ở trên. Giả định: số dư nợ cuối kỳ, không cộng giữa các kỳ; hiển thị từ đầu năm trong phạm vi dữ liệu sẵn có. Quý/năm chưa đủ dùng tháng cuối có dữ liệu. Nợ quá hạn lịch sử nội suy theo tổng nợ, chưa đối chiếu nghiệp vụ.
 - **Điều chỉnh Nợ thuế:** quý gồm đủ 3 tháng, chỉ cho chọn quý đủ dữ liệu; số dư lấy tại cuối quý. Thay giả định cho phép quý thiếu tháng ở trên. Năm vẫn dùng tháng cuối có dữ liệu.
+
+### Nợ thuế theo chương và tiểu mục (18/12/2026)
+
+- **Bằng chứng:** file `web/doc/Info/Danh_muc_Chuong_Tieu_muc_MLNS.xlsx` cung cấp 104 mã chương và 180 mã tiểu mục ở hai danh mục độc lập.
+- **Quyết định:** thẻ Số dư nợ cuối kỳ ghi tháng chốt theo bộ lọc. Biểu đồ và bảng chi tiết có tệp Excel riêng. Tệp chi tiết dùng kỳ và từ khóa đang áp dụng.
+- **Giả định của bản mẫu (cập nhật 18/12/2026, người dùng yêu cầu đủ danh mục, cho phép mock phần chưa có):** chỉ ba chương Hộ gia đình, cá nhân có số dư: 857 cấp xã (Thuế cơ sở quản lý), 557 cấp tỉnh (thuế TNCN, nhà đất, trước bạ do Thuế thành phố quản lý) và 757 cấp huyện (bãi bỏ từ 01/7/2025, chỉ còn nợ cũ, toàn bộ quá hạn). 47/180 tiểu mục có số dư minh họa, chọn theo khoản hộ gia đình, cá nhân có thể phát sinh: TNCN, GTGT, TTĐB (rượu, bia, hàng hóa dịch vụ khác), sử dụng đất phi nông nghiệp, tài nguyên, lệ phí trước bạ, môn bài, đăng ký kinh doanh, phí bảo vệ môi trường, tiền thuê đất, tiền chậm nộp, tiền phạt. Các chương của cơ quan nhà nước, doanh nghiệp và các tiểu mục không áp dụng cho hộ (thuế TNDN, phí hàng không, hoàn thuế…) vẫn hiện trong danh mục nhưng không gán số giả. Tiền chậm nộp và tiền phạt chỉ có phần quá hạn; tỷ trọng lệch nhẹ theo phạm vi xem. Danh mục ghi hai hướng dẫn xung đột về hạch toán TNCN giữa 557 và 857 (TT 41/2025 và CV 9682/BTC-KBNN). Việc ghép mã và số dư chưa được xác nhận nghiệp vụ.
 
 ### Dữ liệu minh họa cho 25 Thuế cơ sở (18/12/2026)
 

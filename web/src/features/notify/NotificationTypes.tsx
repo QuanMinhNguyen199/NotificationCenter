@@ -8,8 +8,8 @@ import { useState } from 'react';
 import './notify.css';
 
 const MODES: { mode: SendMode; title: string; desc: string }[] = [
-  { mode: 'window', title: 'Theo khung giờ', desc: `Hệ thống rà soát lúc ${INITIAL_CONFIG.scanTime} hằng ngày, xếp hàng và gửi trong khung ${INITIAL_CONFIG.sendStart}–${INITIAL_CONFIG.sendEnd}.` },
-  { mode: 'event', title: 'Gửi ngay theo sự kiện', desc: 'Gửi khi hệ thống nguồn trả kết quả, không chờ khung giờ.' },
+  { mode: 'window', title: 'Theo khung giờ', desc: `Rà soát lúc ${INITIAL_CONFIG.scanTime} hằng ngày, gửi trong khung ${INITIAL_CONFIG.sendStart}–${INITIAL_CONFIG.sendEnd}.` },
+  { mode: 'event', title: 'Gửi ngay theo sự kiện', desc: 'Gửi khi hệ thống nguồn trả kết quả.' },
 ];
 
 /** Danh mục loại thông báo: điều kiện gửi, cách gửi, trạng thái trong hệ thống. */
@@ -43,7 +43,7 @@ function TypeCard({ t }: { t: TypeMeta }) {
         <div><dt>Khi nào gửi</dt><dd>{t.trigger}</dd></div>
         {/* Cách gửi đã nói một lần ở mô tả nhóm; mã nhóm quy tắc (D1a…) không hiện trên giao diện. */}
         {/* Nhịp nhắc là một dòng thông tin như các dòng khác, để các thẻ cùng cấu trúc và cao gần bằng nhau. */}
-        {t.id === 'overdue' && <div><dt>Nhịp nhắc</dt><dd className="nt-type__rhythm">Giãn dần theo {SEVERITY.length} mức, từ {SEVERITY[0].every} đến {SEVERITY[SEVERITY.length - 1].every} ngày/lần <ProtoBadge note="Chia mức theo số ngày quá hạn và giãn nhịp nhắc khi quá hạn lâu, để hộ quá hạn dài không nhận tin mỗi ngày. Ngưỡng ngày cần nghiệp vụ chốt." /></dd></div>}
+        {t.id === 'overdue' && <div><dt>Nhịp nhắc</dt><dd className="nt-type__rhythm">Giãn dần theo {SEVERITY.length} mức, từ {SEVERITY[0].every} đến {SEVERITY[SEVERITY.length - 1].every} ngày/lần <ProtoBadge note="Quá hạn càng lâu nhắc càng thưa, để hộ không nhận tin mỗi ngày. Ngưỡng ngày cần nghiệp vụ chốt." /></dd></div>}
         {t.id === 'signature' && <div><dt>Nhịp nhắc</dt><dd className="nt-type__rhythm">Hai lần: trước hạn 30 ngày và 7 ngày <ProtoBadge note="số lần và mốc nhắc cần nghiệp vụ chốt" /></dd></div>}
       </dl>
       {t.id === 'overdue' && (

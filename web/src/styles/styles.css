@@ -590,6 +590,8 @@ button { font: inherit; }
 .number-field > span { flex: none; }
 .table-search { display: flex; gap: 6px; width: 320px; max-width: 100%; }
 .table-search input { min-width: 0; }
+/* Ô tìm dùng type=search (bàn phím điện thoại có phím Tìm); ẩn nút xóa của trình duyệt vì đã có nút X riêng. */
+.table-search input::-webkit-search-cancel-button { appearance: none; }
 .table-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 16px 0; }
 .data-table { min-width: 0; }
 .data-table td { vertical-align: middle; }
@@ -989,9 +991,11 @@ a { text-decoration: none; }
 :root .sidebar .mark { box-shadow: 0 0 0 2px var(--color-brand-gold); }
 
 /* Sidebar 272px: logo 40px, tên 16px, mục điều hướng 15px cao 46px — bớt khoảng trống, dễ nhìn hơn. */
-:root .sidebar__brand { height: auto; min-height: var(--topbar); padding: 18px 10px 18px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
-:root .sidebar .brand { gap: 12px; }
-:root .sidebar .brand__name { font-size: 16px; font-weight: 700; }
+:root .sidebar__brand { height: auto; min-height: var(--topbar); padding: 18px 8px 18px 16px; gap: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+/* Tên "Quản trị Hộ Kinh Doanh" (18/12/2026) phải nằm một dòng cạnh nút thu gọn: logo 36px, tên 14px/700
+   (bậc 14 của thang chữ; 16px cần 182px trong khi chỉ còn ~157px). Dư chữ thì cắt bằng dấu …, không tràn sang nút. */
+:root .sidebar .brand { flex: 1; min-width: 0; gap: 10px; }
+:root .sidebar .brand__name { font-size: 14px; font-weight: 700; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; }
 :root .sidebar .brand__org { font-size: 13px; margin-top: 2px; }
 :root .sidebar__nav { gap: 4px; padding: 16px 12px; }
 :root .sidebar .nav-item { height: 46px; padding: 0 14px; gap: 12px; font-size: 14px; border-radius: 8px; }
@@ -1073,6 +1077,8 @@ a { text-decoration: none; }
 .tpl-history__who { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .shell--mobile .tpl-row { flex-direction: column; align-items: flex-start; }
 .mini-prog { width: 96px; height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; }
+.send-status { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.send-status .mini-prog { width: 72px; }
 .mini-prog span { display: block; width: 100%; height: 100%; background: var(--success); transform-origin: left center; transition: transform 0.4s ease-out; }
 
 /* Mẫu tin: form bên trái, xem trước bên phải */
@@ -1310,7 +1316,7 @@ a { text-decoration: none; }
 .view-tabs--page > [data-slot="tabs-content"] > .hkd-tab,
 .view-tabs--page > [data-slot="tabs-content"]:has(> .cfg-page) { padding-top: 0; }
 .hkd-tab .charts { margin-top: 0; }
-.hkd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; padding: 1px; background: var(--border); border-radius: 8px; box-shadow: var(--shadow-card); }
+.hkd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; padding: 1px; background: var(--border); border-radius: 8px; box-shadow: var(--shadow-card); }
 .hkd-kpi { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--surface); }
 /* Nhãn, số, ghi chú của các ô cùng hàng dùng chung hàng lưới (subgrid): nhãn dài xuống dòng
    hay badge "Đề xuất" rơi xuống dòng dưới không đẩy số của riêng ô đó lệch khỏi các ô bên cạnh.
@@ -1689,7 +1695,7 @@ html[data-bp="mobile"] ::-webkit-scrollbar { display: none; width: 0; height: 0;
 .choice-select.choice-select--w190 { width: 190px; }
 .choice-select.choice-select--w200 { width: 200px; }
 .choice-select.choice-select--w210 { width: 210px; }
-.choice-select.choice-select--w230 { width: 230px; }
+.choice-select.choice-select--w230 { width: auto; min-width: 230px; }
 .choice-select.choice-select--min168 { min-width: 168px; }
 .choice-select.choice-select--min200 { min-width: 200px; }
 .choice-select.hkd-tab-select { margin-bottom: 16px; }
@@ -1839,4 +1845,40 @@ html[data-bp="mobile"] ::-webkit-scrollbar { display: none; width: 0; height: 0;
 /* Chế độ màu cưỡng bức: nền bị thay nên phải giữ màu khối bằng màu hệ thống. */
 @media (forced-colors: active) {
   .skel, .skel-chart__col, .skel-bars__bar { forced-color-adjust: none; background: GrayText; }
+}
+
+/* ---------- Không để từ hoặc mẩu câu đứng riêng một dòng (CLAUDE.md, 18/12/2026) ----------
+   body đã có text-wrap: pretty (chỉ tránh được một từ mồ côi); mô tả ngắn, ghi chú, tên dài và tiêu đề có nhãn
+   thì cân dòng để dòng cuối không còn mẩu 1–2 từ. */
+dd, .ch-card__desc, .set-row__desc, .field__help, .nt-mode__desc, .kpi__note, .nt-chart-summary, .scope-text, .tpl-row__purpose,
+.chart-note, .caption-line, .panel__sub, .cell-tp__name, .debt-breakdown tbody th, .title-with-tip, .inv-lines__summary > span,
+.debt-group__meta, .nt-type__rhythm, .kpi__label, .stats-kpis__label, .finding p, .runs-scope, .block-empty { text-wrap: balance; }
+/* Ô hóa đơn: tình trạng và dải số là hai dòng có chủ đích. */
+.inv-lines__summary > span { display: block; }
+.inv-lines__range { color: var(--text-secondary); }
+/* Thẻ kênh: tên dài thì nhãn trạng thái xuống dưới tên thay vì bẻ tên; thẻ hẹp thì nhãn khả năng đặt trên giá trị. */
+.ch-card__head { flex-wrap: wrap; row-gap: 6px; }
+.ch-card { container-type: inline-size; }
+@container (max-width: 480px) {
+  .ch-card__caps { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .ch-card__caps dd { margin-bottom: 8px; }
+}
+/* Bảng Hiệu quả nhắc trên máy tính bảng, desktop: đủ chỗ nên tiêu đề cột nằm một dòng. */
+@media (min-width: 768px) { .rem-table thead th { white-space: nowrap; } }
+/* Điện thoại hẹp: mỗi chỉ số một hàng, nhãn trái, số phải, để nhãn không bị bẻ trong ô nửa màn hình. */
+@media (max-width: 430px) {
+  :root .shell--mobile .hkd-kpis { grid-template-columns: minmax(0, 1fr); }
+  :root .shell--mobile .hkd-kpis > .hkd-kpi.hkd-kpi {
+    display: grid; grid-row: auto; grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px; row-gap: 2px; align-items: center; min-height: 0; padding: 10px 14px;
+  }
+  :root .shell--mobile .hkd-kpi > * { margin-top: 0; grid-column: 1; }
+  :root .shell--mobile .hkd-kpi > .kpi__value { grid-column: 2; grid-row: 1 / span 3; justify-self: end; text-align: right; }
+}
+/* Ô chọn có độ rộng cố định không bị thanh công cụ ép co (chữ "Tháng 10/2026 (tới 28/10)" không bị cắt); thanh công cụ tự xuống dòng. */
+.choice-select[class*="choice-select--w"] { flex-shrink: 0; }
+/* Máy tính bảng hẹp: dải chỉ số 2 cột (3 cột làm ô thứ tư nằm một mình cạnh khoảng trống); số ô lẻ thì ô cuối kéo hết hàng. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hkd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hkd-kpis > .hkd-kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

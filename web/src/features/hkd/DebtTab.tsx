@@ -12,6 +12,7 @@ import { axisLabel, money, useChartBase } from './hkdChart';
 import { SrTable } from './HkdParts';
 import { Kpi, KpiStrip } from '@/shared/components/Kpi';
 import { ProtoBadge } from '@/shared/components/Proto';
+import { DebtBreakdown } from './DebtBreakdown';
 import './debt.css';
 
 type Period = 'month' | 'quarter' | 'year';
@@ -45,30 +46,24 @@ export function DebtTab({ scope, scopeName }: { scope: string; scopeName: string
   const yearOptions = options.filter((o) => o.value.split('/')[1] === year);
   const cutoff = yearOptions.some((o) => o.value === selected) ? selected : yearOptions.at(-1)?.value;
   const current = d?.trend.find((t) => t.month === cutoff);
-  const breakdown = current?.breakdown ?? [];
   const rows = [...periods].filter(([, t]) => t.month.split('/')[1] === year && Number(t.month.slice(0, 2)) <= Number(cutoff?.slice(0, 2)))
     .map(([label, t]) => ({ ...t, label }));
   const title = 'Nợ thuế lũy kế';
-  const breakdownTitle = 'Nợ thuế theo chương / tiểu mục';
   const range = rows.length ? `${d?.trend.find((t) => t.month.split('/')[1] === year)?.month} – ${cutoff} · Số dư cuối kỳ` : undefined;
   const report = () => {
     if (!current || !d) return;
     downloadXlsx(`no-thue-luy-ke-${period}-${cutoff?.replace('/', '-')}`, [
       [title, scopeName, 'Dữ liệu minh họa'],
       [range],
-      ['Kỳ', 'Tháng chốt số liệu', 'Tổng nợ thuế (đồng)', 'Số HKD nợ', 'Nợ quá hạn (đồng)'],
+      ['Kỳ', 'Tháng chốt số liệu', 'Số dư nợ cuối kỳ (đồng)', 'Số HKD nợ', 'Nợ quá hạn (đồng)'],
       ...rows.map((t) => [t.label, t.month, t.amount, t.hkd, t.overdue]),
-      [],
-      [`${breakdownTitle} tại ${current.month} (dữ liệu minh họa)`],
-      ['Chương', 'Tiểu mục', 'Tổng nợ thuế (đồng)', 'Nợ quá hạn (đồng)'],
-      ...breakdown.flatMap(({ chapter, items }) => items.map((item) => [chapter, item.code, item.amount, item.overdue])),
     ]);
   };
   if (q.isError) return <BlockError message="Không tải được số liệu nợ thuế." onRetry={() => q.refetch()} />;
   return (
     <div className={`hkd-tab debt-tab${q.isPlaceholderData ? ' is-stale' : ''}`} aria-busy={q.isPending || q.isPlaceholderData}>
       <KpiStrip label="Chỉ số nợ thuế tại kỳ được chọn">
-        <Kpi label="Tổng nợ thuế" value={current ? money(current.amount) : d ? '—' : <Skel w={80} h={28} />} />
+        <Kpi label="Số dư nợ cuối kỳ" note={current && `Chốt cuối ${current.month}`} value={current ? money(current.amount) : d ? '—' : <Skel w={80} h={28} />} />
         <Kpi label="Số HKD nợ thuế" value={current ? num(current.hkd) : d ? '—' : <Skel w={80} h={28} />} />
         <Kpi label="Nợ quá hạn" value={current ? money(current.overdue) : d ? '—' : <Skel w={80} h={28} />} tone="danger" />
         <Kpi proposal label="Nợ bình quân mỗi HKD" info="tổng nợ chia cho số HKD đang nợ thuế tại kỳ được chọn." value={current ? money(current.hkd ? current.amount / current.hkd : 0) : d ? '—' : <Skel w={80} h={28} />} />
@@ -99,41 +94,18 @@ export function DebtTab({ scope, scopeName }: { scope: string; scopeName: string
               { type: 'value', name: 'HKD', nameTextStyle: { color: C.faint, fontSize: 11 }, axisLabel, splitLine: { show: false } },
             ],
             series: [
-              { name: 'Tổng nợ thuế (tỷ đồng)', type: 'bar', data: rows.map((t) => +(t.amount / 1e9).toFixed(2)), itemStyle: { color: C.bar }, barMaxWidth: 40 },
+              { name: 'Nợ tại từng kỳ (tỷ đồng)', type: 'bar', data: rows.map((t) => +(t.amount / 1e9).toFixed(2)), itemStyle: { color: C.bar }, barMaxWidth: 40 },
               { name: 'Số HKD nợ', type: 'line', yAxisIndex: 1, data: rows.map((t) => t.hkd), itemStyle: { color: C.sent }, lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 6 },
             ],
           }} />
-          <SrTable caption={title} head={['Kỳ', 'Tháng chốt số liệu', 'Tổng nợ thuế', 'Số HKD nợ', 'Nợ quá hạn']} rows={rows.map((t) => [t.label, t.month, money(t.amount), num(t.hkd), money(t.overdue)])} />
+          <SrTable caption={title} head={['Kỳ', 'Tháng chốt số liệu', 'Số dư nợ cuối kỳ', 'Số HKD nợ', 'Nợ quá hạn']} rows={rows.map((t) => [t.label, t.month, money(t.amount), num(t.hkd), money(t.overdue)])} />
           <div className="chart-legend" aria-hidden="true">
-            <span><i className="swatch" style={{ background: C.bar }} /> Tổng nợ thuế</span>
+            <span><i className="swatch" style={{ background: C.bar }} /> Nợ tại từng kỳ</span>
             <span><i className="swatch" style={{ background: C.sent }} /> Số HKD nợ</span>
           </div>
         </>}
       </Panel>
-      <Panel
-        id="debt-breakdown-heading"
-        title={breakdownTitle}
-        sub={current ? `Số dư cuối kỳ ${current.month}` : undefined}
-        className="debt-breakdown"
-      >
-        {!d ? <Skel w="100%" h={128} /> : !breakdown.length ? (
-          <BlockEmpty>Chưa có chi tiết nợ thuế trong kỳ được chọn.</BlockEmpty>
-        ) : (
-          <table aria-labelledby="debt-breakdown-heading">
-            <thead><tr><th scope="col">Tiểu mục</th><th scope="col">Tổng nợ thuế</th><th scope="col">Nợ quá hạn</th></tr></thead>
-            {breakdown.map(({ chapter, items }) => (
-              <tbody key={chapter}>
-                <tr className="debt-chapter"><th scope="rowgroup" colSpan={3}>Chương {chapter}</th></tr>
-                {items.map((item) => (
-                  <tr key={item.code}>
-                    <th scope="row">{item.code}</th><td>{money(item.amount)}</td><td>{money(item.overdue)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            ))}
-          </table>
-        )}
-      </Panel>
+      <DebtBreakdown current={current} scopeName={scopeName} loading={!d} stale={q.isPlaceholderData} />
     </div>
   );
 }

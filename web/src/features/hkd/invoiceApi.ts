@@ -4,6 +4,7 @@
 // Dòng sổ không ghi hóa đơn (bán lẻ không xuất hóa đơn) là bình thường, không tính là lỗi.
 // Hộ không xuất hóa đơn nào trong kỳ thì không có gì để đối chiếu: đếm riêng, không tính là đã khớp.
 import { findStaff, scopeSel } from '@/shared/api/mockApi';
+import { matchesQuery } from '@/shared/lib/search';
 import { unitTaxpayers } from '@/shared/data/city';
 import { seededRandom } from '@/shared/lib/random';
 import { hkdFacts } from './hkdApi';
@@ -179,8 +180,8 @@ export async function fetchInvoiceCheck({ scope, period, q, group, page, size }:
     unrecordedAmount: flagged.reduce((sum, h) => sum + h.total, 0),
   };
 
-  const needle = q?.trim().toLowerCase();
-  const found = needle ? flagged.filter((h) => h.name.toLowerCase().includes(needle) || h.mst.includes(needle)) : flagged;
+  const needle = q?.trim();
+  const found = needle ? flagged.filter((h) => matchesQuery(h.name, needle) || h.mst.includes(needle)) : flagged;
   // Số hộ mỗi nhóm tính sau khi tìm, trước khi lọc nhóm: cho biết chọn nhóm nào sẽ ra bao nhiêu hộ.
   const groups: Record<UnrecordedGroup, number> = {
     noLedger: found.filter((h) => h.noLedger).length,

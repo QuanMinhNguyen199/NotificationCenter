@@ -4,6 +4,7 @@ import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
 import { ProtoBadge } from '@/shared/components/Proto';
 import { DEMO_ACCOUNTS } from '@/shared/demo/demoContext';
+import { APP_NAME } from '@/shared/data/branding';
 import { ROLE_LABEL, teamName, useDemo, useStaff } from '@/shared/demo/useDemo';
 import { forgetDevice, isTrusted, trustDevice, trustedCount } from './mfa';
 import OtpStep from './OtpStep';
@@ -94,7 +95,7 @@ export default function LoginScreen({ ref, leaving, arriving = false, onSignIn }
 
   return (
     <div ref={ref} className="login" data-leaving={leaving || undefined} data-no-intro={noIntro || undefined} inert={leaving || arriving}>
-      <section className="login__brand-side" aria-label="Quản trị thông báo">
+      <section className="login__brand-side" aria-label={APP_NAME}>
         <div className="login__brand">
           <img
             className="login__logo"
@@ -103,7 +104,7 @@ export default function LoginScreen({ ref, leaving, arriving = false, onSignIn }
             height={96}
             alt="Biểu trưng Thuế thành phố Hà Nội"
           />
-          <h1 className="login__title">Quản trị thông báo</h1>
+          <h1 className="login__title">{APP_NAME}</h1>
           <p className="login__org">Thuế thành phố Hà Nội</p>
           <p className="login__lede">Thiết lập, gửi và theo dõi thông báo tới người nộp thuế hộ kinh doanh.</p>
         </div>

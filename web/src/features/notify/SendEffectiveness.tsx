@@ -38,12 +38,12 @@ const METRICS: Metric[] = [
   {
     key: 'onTime', title: 'Tỷ lệ gửi đúng thời điểm', target: TARGETS.onTime, strict: false, yMin: 90,
     value: (d) => rate(d.onTime, d.sent), base: (d) => d.sent, part: (d) => d.onTime, counts: 'thông báo gửi đúng khung',
-    definition: `Thông báo được gửi trong khung ${INITIAL_CONFIG.sendStart}–${INITIAL_CONFIG.sendEnd} của đúng ngày dự kiến, trên tổng thông báo đã gửi. Gửi sau khung hoặc dời sang ngày khác tính là không đúng thời điểm.`,
+    definition: `Thông báo gửi trong khung ${INITIAL_CONFIG.sendStart}–${INITIAL_CONFIG.sendEnd} của đúng ngày dự kiến, chia cho tổng thông báo đã gửi. Gửi sau khung hoặc dời ngày tính là không đúng.`,
   },
   {
     key: 'matched', title: 'Tỷ lệ hộ được nhắc đúng hồ sơ', target: TARGETS.matched, strict: true, yMin: 60,
     value: (d) => rate(d.matched, d.checked), base: (d) => d.checked, part: (d) => d.matched, counts: 'lượt nhắc đúng hồ sơ',
-    definition: 'Hồ sơ hoặc khoản thuế được nhắc vẫn còn tồn đọng tại thời điểm gửi (chưa nộp hồ sơ, chưa nộp tiền), trên tổng lượt nhắc hạn và quá hạn. Nhắc hồ sơ đã nộp tính là không đúng.',
+    definition: 'Lượt nhắc mà hồ sơ hoặc khoản thuế vẫn còn tồn khi gửi, chia cho tổng lượt nhắc hạn và quá hạn. Nhắc hồ sơ đã nộp tính là không đúng.',
   },
 ];
 

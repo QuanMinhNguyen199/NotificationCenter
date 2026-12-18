@@ -17,6 +17,7 @@ import { readPinned, savePinned } from '@/shared/lib/sidebarPref';
 import { NotificationBell } from '@/features/routing/NotificationBell';
 import { useOpenCaseCount } from '@/features/routing/useRouting';
 import { FEATURES } from '@/shared/lib/features';
+import { APP_NAME } from '@/shared/data/branding';
 import { watchTableLabels } from './tableLabels';
 
 const WIDTH = 272;
@@ -48,7 +49,7 @@ function Brand({ size = 32, onHome }: { size?: number; onHome: () => void }) {
     <a
       className="brand"
       href={buildHash('/thong-ke')}
-      aria-label="Quản trị thông báo, về trang Thống kê"
+      aria-label={`${APP_NAME}, về trang Thống kê`}
       onClick={(e) => {
         e.preventDefault();
         onHome();
@@ -57,7 +58,7 @@ function Brand({ size = 32, onHome }: { size?: number; onHome: () => void }) {
       {/* data-shared-logo: đích hạ cánh của logo khi chuyển cảnh từ màn đăng nhập (auth/AuthGate). */}
       <img className="mark" data-shared-logo src={`${import.meta.env.BASE_URL}logo-thue-ha-noi.png`} width={size} height={size} alt="" />
       <span className="brand__text">
-        <span className="brand__name">Quản trị thông báo</span>
+        <span className="brand__name">{APP_NAME}</span>
         <span className="brand__org">Thuế thành phố Hà Nội</span>
       </span>
     </a>
@@ -298,7 +299,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         aria-label="Điều hướng chính"
       >
         <div className="sidebar__brand">
-          <Brand size={40} onHome={home} />
+          <Brand size={36} onHome={home} />
           {canPin && (
             <button
               type="button"

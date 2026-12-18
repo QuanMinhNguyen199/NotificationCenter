@@ -1,4 +1,4 @@
-import { HKD_STATUS, hkdStatusLabel, type HkdStatusCode } from '@/shared/data/hkdStatus';
+import { HKD_STATUS, hkdStatusLabel } from '@/shared/data/hkdStatus';
 import { ListToolbar } from '@/shared/components/ListToolbar';
 import { ChoiceSelect } from '@/shared/components/Controls';
 import { Button } from '@/shared/ui/button';
@@ -51,18 +51,17 @@ export function TaxpayersPane({ p, set, open, reset }: { p: StatsParams; set: Se
 
   const cols: DataColumns<Taxpayer> = [
     // Mọi dòng cùng mốc chốt nghĩa vụ nên giờ cập nhật nói một lần ở dòng chú thích trên bảng (Excel vẫn giữ cột).
+    // Khoảng 94% HKD đang hoạt động: không dành cột cho trạng thái, chỉ ghi cạnh MST hộ ở trạng thái khác (như bản mobile).
     {
       title: 'NNT / MST',
       key: 'tp',
-      width: 220,
       render: (_, t) => (
         <span className="cell-tp">
           <span className="cell-tp__name">{t.name}</span>
-          <span className="cell-tp__mst">{t.mst}</span>
+          <span className="cell-tp__mst">{t.mst}{t.hkdStatus !== '00' && <span className="cell-tp__flag"> · {hkdStatusLabel(t.hkdStatus)}</span>}</span>
         </span>
       ),
     },
-    { title: 'Trạng thái HKD', dataIndex: 'hkdStatus', render: (v: HkdStatusCode) => hkdStatusLabel(v) },
     { title: 'Hồ sơ khai còn thiếu', key: 'f', width: 140, align: 'right', render: (_, t) => countLink(t.fileCount, 'hồ sơ khai còn thiếu', t) },
     { title: 'Khoản còn phải nộp', key: 'p', width: 140, align: 'right', render: (_, t) => countLink(t.payCount, 'khoản còn phải nộp', t) },
     { title: 'Ưu tiên hạn', key: 'pr', width: 120, render: (_, t) => (topPriority(t) ? <Pill map={PRIORITY} value={topPriority(t)!} /> : <span className="cell-faint">—</span>) },

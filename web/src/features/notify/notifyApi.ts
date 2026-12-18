@@ -26,7 +26,7 @@ export interface Channel {
 }
 
 let channels: Channel[] = [
-  { id: 'IN_APP', name: 'Hộp thư trong ứng dụng', desc: 'Lưu vào hộp thư của NNT, đọc được trên Mobile và Web.', status: 'ACTIVE', receipt: 'VERIFIED', retrySafe: 'VERIFIED', history: [] },
+  { id: 'IN_APP', name: 'Hộp thư trong ứng dụng', desc: 'NNT đọc trong hộp thư trên Mobile và Web.', status: 'ACTIVE', receipt: 'VERIFIED', retrySafe: 'VERIFIED', history: [] },
   { id: 'IHANOI', name: 'Thông báo đẩy iHanoi', desc: 'Đẩy qua iHanoi theo CCCD đã ánh xạ.', status: 'ACTIVE', receipt: 'UNVERIFIED', retrySafe: 'UNVERIFIED', history: [] },
   { id: 'EMAIL', name: 'Email', desc: 'Chưa chọn nhà cung cấp và địa chỉ gửi.', status: 'NOT_CONNECTED', receipt: 'NONE', retrySafe: 'NONE', history: [] },
   { id: 'ZALO', name: 'Zalo OA', desc: 'Chưa có tài khoản OA và mẫu tin được Zalo duyệt.', status: 'NOT_CONNECTED', receipt: 'NONE', retrySafe: 'NONE', history: [] },

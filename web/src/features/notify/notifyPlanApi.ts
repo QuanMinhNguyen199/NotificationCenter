@@ -31,9 +31,9 @@ export interface TypeMeta {
 
 const ALL_TYPES: TypeMeta[] = [
   { id: 'due', label: 'Nhắc hạn', short: 'Nhắc hạn', mode: 'window', live: true, groups: 'D1a, D1b', color: '#2563EB',
-    trigger: `Hồ sơ khai hoặc khoản thuế còn ${INITIAL_CONFIG.daysBefore} ngày đến hạn mà chưa hoàn thành.` },
+    trigger: `Còn ${INITIAL_CONFIG.daysBefore} ngày đến hạn khai hoặc nộp mà chưa hoàn thành.` },
   { id: 'overdue', label: 'Quá hạn theo mức độ', short: 'Quá hạn', mode: 'window', live: true, groups: 'D1a, D1b', color: '#DC2626',
-    trigger: 'Đã qua hạn mà hồ sơ chưa nộp hoặc tiền thuế chưa nộp đủ; nhịp nhắc theo mức quá hạn.' },
+    trigger: 'Quá hạn mà chưa nộp hồ sơ hoặc chưa nộp đủ thuế.' },
   { id: 'revenue', label: 'Ngưỡng doanh thu', short: 'Doanh thu', mode: 'window', live: true, groups: 'D4', color: '#B45309',
     trigger: `Doanh thu lũy kế đạt từ ${INITIAL_CONFIG.nearThresholdPct}% ngưỡng sử dụng hóa đơn.` },
   { id: 'forecast', label: 'Dự báo đổi nhóm', short: 'Đổi nhóm', mode: 'window', live: false, color: '#7C3AED',
@@ -45,7 +45,7 @@ const ALL_TYPES: TypeMeta[] = [
   { id: 'transfer', label: 'Kết quả chuyển tuyến', short: 'Chuyển tuyến', mode: 'event', live: false, groups: 'D3 (chưa sử dụng)', color: '#475569',
     trigger: 'Hồ sơ chuyển tuyến có kết quả xử lý.' },
   { id: 'signature', label: 'Nhắc gia hạn chữ ký số', short: 'Chữ ký số', mode: 'window', live: false, color: '#BE185D',
-    trigger: 'Chứng thư chữ ký số của hộ còn 30 ngày và 7 ngày đến ngày hết hạn.' },
+    trigger: 'Chứng thư chữ ký số của hộ sắp hết hạn.' },
 ];
 // Chuyển tuyến đang tạm ẩn (shared/lib/features.ts): bỏ khỏi danh mục, bộ lọc và lịch.
 export const TYPES: TypeMeta[] = ALL_TYPES.filter((t) => t.id !== 'transfer' || FEATURES.routing);

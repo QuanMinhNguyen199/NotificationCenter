@@ -7,6 +7,7 @@ import { authTransition } from '@/shared/lib/authTransition';
 import { SESSION_KEY, STAGE_KEY, initialStatus, store, toBox, type Origin, type Status } from './authStage';
 import { useSignInTransition } from './useSignInTransition';
 import { useSignOutTransition } from './useSignOutTransition';
+import { APP_NAME } from '@/shared/data/branding';
 
 // Cổng đăng nhập + chuyển cảnh Đăng nhập → Trang chủ (shared element + radial reveal), bốn pha:
 //  1. Gom (560ms): logo và tên hệ thống trượt từ cột thương hiệu vào giữa màn; nội dung đăng nhập mờ đi,
@@ -88,7 +89,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       {staging && (
         <div ref={stageRef} className="auth-stage">
           <div ref={nameRef} className="auth-stage__name" aria-hidden="true">
-            <p className="auth-stage__title">Quản trị thông báo</p>
+            <p className="auth-stage__title">{APP_NAME}</p>
             <p className="auth-stage__org">Thuế thành phố Hà Nội</p>
           </div>
           <div ref={dotsRef} className="auth-stage__dots" aria-hidden="true">

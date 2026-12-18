@@ -22,7 +22,12 @@ export function TrendChart({ s, day, onPickDay, onShowList, emptyText }: { s?: S
   const option = useMemo(() => {
     if (!s) return null;
     const max = Math.max(...s.byDay.map((d) => d.total), 1);
-    const step = max > 1500 ? 500 : max > 600 ? 250 : max > 200 ? 100 : 50;
+    // Bước chia "đẹp" (1, 2, 2,5, 5 × 10ⁿ) cho khoảng 4 vạch: một cơ sở ra bước 500 như trước, toàn thành phố
+    // (khoảng 46.000 thông báo/ngày) ra bước 10.000–20.000 thay vì hàng trăm nhãn chồng lên nhau.
+    const raw = max / 4;
+    const pow = 10 ** Math.floor(Math.log10(raw));
+    const f = raw / pow;
+    const step = Math.max(50, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * pow);
     return {
       // Lần đầu vẽ ngắn; đổi bộ lọc thì chuyển từ số cũ sang số mới, trục và nhãn giữ chỗ. Giảm chuyển động: tắt hẳn.
       ...chartMotion(reduced),

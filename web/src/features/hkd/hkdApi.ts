@@ -195,26 +195,65 @@ export function structureStats(scope: string, dim: Dimension) {
 const MONTHS = ['11/2025', '12/2025', '01/2026', '02/2026', '03/2026', '04/2026', '05/2026', '06/2026', '07/2026', '08/2026', '09/2026', '10/2026'];
 const debtShape = MONTHS.map((_, i) => 0.82 + 0.1 * Math.sin(i / 1.7) + i * 0.012 + (rand() - 0.5) * 0.04);
 
-// Mã mẫu và tỷ trọng minh họa. Thay bằng chi tiết số dư từ API khi có dữ liệu nghiệp vụ.
-const demoDebtGroups = [
-  { chapter: 'A', items: [{ code: 'A1', end: 40 }, { code: 'A2', end: 65 }] },
-  { chapter: 'B', items: [{ code: 'B1', end: 85 }, { code: 'B2', end: 100 }] },
+// Phân bổ số dư nợ của HKD theo chương và tiểu mục MLNS (minh họa, chưa có số liệu sổ thuế thật).
+// Chỉ ba chương Hộ gia đình, cá nhân có số dư: 857 cấp xã (Thuế cơ sở quản lý), 557 cấp tỉnh (thuế TNCN, nhà đất do Thuế thành phố quản lý)
+// và 757 cấp huyện (đã bãi bỏ từ 01/7/2025, chỉ còn nợ cũ nên toàn bộ là quá hạn). Các chương và tiểu mục khác trong danh mục không có số dư.
+// Mỗi tiểu mục: "mã:phần trong hạn/phần quá hạn" (trọng số). Tiền chậm nộp, tiền phạt chỉ có phần quá hạn.
+const plan = (chapter: string, spec: string) => ({
+  chapter,
+  items: spec.trim().split(/\s+/).map((x) => {
+    const [code, w] = x.split(':');
+    const [current, late] = w.split('/').map(Number);
+    return { code, current, late };
+  }),
+});
+const DEBT_PLAN = [
+  plan('857', `
+    1701:30/22 1003:20/15 1757:4/3 1754:0.9/0.6 1758:0.6/0.4 1749:0.8/0.5 1799:0.2/0.1
+    1001:1.2/0.8 1014:2.5/1.6 1049:0.3/0.2
+    1601:0.7/0.5 1602:1.6/1.1 1603:1.1/0.8 1649:0.2/0.1 1555:0.3/0.2 1558:0.2/0.1 2007:0.1/0.1
+    2801:1.4/0.6 2804:0.3/0.2 2824:0.6/0.3 2852:0.1/0.1 2862:0.6/1.2 2863:0.8/1.4 2864:1/1.8
+    2153:0.1/0.1 2618:0.3/0.2 3601:1.5/1.1 3649:0.2/0.1
+    4931:0/8 4917:0/6 4934:0/0.8 4927:0/0.1 4944:0/0.6 4254:0/3 4268:0/0.7 4276:0/0.3 4278:0/0.4 4279:0/0.2 4949:0/0.4`),
+  plan('557', `
+    1014:14/9 1003:4/3 1006:3/1.5 1004:0.6/0.3 1005:0.4/0.2 1007:0.2/0.1 1008:0.3/0.2 1012:0.8/0.4
+    2801:1.2/0.5 2802:1.5/0.6 1602:0.6/0.4 4917:0/2.5 4268:0/1 4943:0/0.3`),
+  plan('757', `
+    1701:0/2.2 1003:0/1.6 1757:0/0.3 1603:0/0.2 2862:0/0.3 2863:0/0.4 2864:0/0.5 4931:0/1 4917:0/0.8 4254:0/0.4`),
 ];
 
-function debtBreakdown(amount: number, overdue: number) {
-  let start = 0;
-  return demoDebtGroups.map(({ chapter, items }) => ({
-    chapter,
-    items: items.map(({ code, end }) => {
-      // Phân bổ riêng hai phần để dòng quá hạn luôn nằm trong tổng nợ.
-      const share = (value: number) => Math.round(value * end / 100) - Math.round(value * start / 100);
-      const late = share(overdue);
-      const balance = share(amount - overdue) + late;
-      start = end;
-      return { code, amount: balance, overdue: late };
-    }).filter((item) => item.amount > 0),
-  })).filter((group) => group.items.length > 0);
+/** Chia một số theo trọng số, làm tròn lũy kế để tổng các phần đúng bằng số ban đầu. */
+function splitBy(total: number, weights: number[]) {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let acc = 0;
+  let prev = 0;
+  return weights.map((w) => {
+    acc += w;
+    const next = sum ? Math.round((total * acc) / sum) : 0;
+    const part = next - prev;
+    prev = next;
+    return part;
+  });
 }
+
+/** Số dư theo chương/tiểu mục; tỷ trọng lệch nhẹ theo phạm vi để các cơ sở không giống hệt nhau. */
+function debtBreakdown(amount: number, overdue: number, seed: number) {
+  const flat = DEBT_PLAN.flatMap((g) => g.items.map((item) => ({ chapter: g.chapter, ...item })));
+  const jitter = flat.map((_, i) => 0.8 + hash01(seed, i, 4) * 0.4);
+  const late = splitBy(overdue, flat.map((x, i) => x.late * jitter[i]));
+  const current = splitBy(amount - overdue, flat.map((x, i) => x.current * jitter[i]));
+  return DEBT_PLAN.map((g) => ({
+    chapter: g.chapter,
+    items: flat
+      .map((x, i) => ({ chapter: x.chapter, code: x.code, amount: late[i] + current[i], overdue: late[i] }))
+      .filter((x) => x.chapter === g.chapter && x.amount > 0)
+      .map(({ code, amount: a, overdue: o }) => ({ code, amount: a, overdue: o })),
+  })).filter((g) => g.items.length > 0);
+}
+
+const seedOf = (scope: string) => [...scope].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 17);
+
+export type DebtSnapshot = Awaited<ReturnType<typeof fetchDebt>>['trend'][number];
 
 export async function fetchDebt(scope: string) {
   await wait();
@@ -229,7 +268,7 @@ export async function fetchDebt(scope: string) {
     const amount = Math.round(total * ratio / 1e6) * 1e6;
     const late = Math.min(amount, Math.round(overdue * ratio));
     const hkd = Math.round((inDebt.length * (0.9 + 0.1 * debtShape[i])) / (0.9 + 0.1 * last));
-    return { month, amount, overdue: late, hkd, breakdown: debtBreakdown(amount, late) };
+    return { month, amount, overdue: late, hkd, breakdown: debtBreakdown(amount, late, seedOf(scope)) };
   });
   const byUnit = units(scope).map((u) => {
     const r = inDebt.filter((h) => u.officers.has(h.officer));

@@ -55,7 +55,7 @@ export function StructureTab({ scope, dim, setDim }: { scope: string; dim: Dimen
         ))}
       </KpiStrip>
       <Panel
-        title={<span className="title-with-tip">Tình trạng tuân thủ theo {d?.byUnit ? 'Thuế cơ sở' : DIM_LABEL[dim].toLowerCase()}<ProtoBadge note="Cách chia 4 nhóm tuân thủ, các khoảng doanh thu và danh mục loại hình kinh doanh do nhóm thiết kế đề xuất. Không dùng làm kết luận tuân thủ thực tế." /></span>}
+        title={<span className="title-with-tip">Tình trạng tuân thủ theo {d?.byUnit ? 'Thuế cơ sở' : DIM_LABEL[dim].toLowerCase()}<ProtoBadge note="4 nhóm tuân thủ, khoảng doanh thu và danh mục loại hình là cách chia tạm, không dùng để kết luận hộ có tuân thủ hay không." /></span>}
         className="dashboard-card--static hkd-table"
         extra={<OptionGroup aria-label="Chiều cơ cấu" value={dim} onValueChange={(v) => setDim(v as Dimension)} options={(Object.keys(DIM_LABEL) as Dimension[]).map((k) => ({ value: k, label: DIM_SHORT[k] }))} />}
       >

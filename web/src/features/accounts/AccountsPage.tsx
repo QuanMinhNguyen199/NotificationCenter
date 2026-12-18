@@ -1,5 +1,6 @@
 import { ChoiceSelect, Feedback } from '@/shared/components/Controls';
 import { DataTable, type DataColumns } from '@/shared/components/DataTable';
+import { fold } from '@/shared/lib/search';
 import { SkelKv } from '@/shared/components/Skeletons';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
@@ -20,7 +21,7 @@ import { useBreakpoint } from '@/shared/lib/useMedia';
 import { useGuard } from '@/shared/lib/guardContext';
 import { useRoute } from '@/shared/lib/router';
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const norm = fold;
 
 const Status = ({ active }: { active: boolean }) => <StatusPill tone={active ? 'success' : 'neutral'}>{active ? 'Hoạt động' : 'Tạm khóa'}</StatusPill>;
 /** Trong danh sách, đa số tài khoản đang hoạt động: chỉ gắn nhãn dòng khác biệt; số tạm khóa ghi một lần ở đầu trang. */

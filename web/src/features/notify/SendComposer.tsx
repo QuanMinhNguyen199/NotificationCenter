@@ -1,5 +1,6 @@
 import { ChoiceSelect, DialogFrame, Feedback, OptionGroup, TextareaField } from '@/shared/components/Controls';
 import { Button } from '@/shared/ui/button';
+import { matchesQuery } from '@/shared/lib/search';
 import { Input } from '@/shared/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Search, X } from 'lucide-react';
@@ -63,7 +64,7 @@ export function Composer({ onDone, onBack }: { onDone: (id: string) => void; onB
   const body = mode === 'template' ? tv?.body ?? '' : free.body;
   const manualVars = varsOf(`${title} ${body}`).filter((v) => !(v in AUTO_VARS));
   const results = search.trim().length >= 2
-    ? scope.filter((id) => !picked.includes(id) && (taxpayers[id].name.toLowerCase().includes(search.trim().toLowerCase()) || taxpayers[id].mst.includes(search.trim()))).slice(0, 8)
+    ? scope.filter((id) => !picked.includes(id) && (matchesQuery(taxpayers[id].name, search) || taxpayers[id].mst.includes(search.trim()))).slice(0, 8)
     : [];
   const usable = (chq.data ?? []).filter((c) => c.status === 'ACTIVE' || c.status === 'PAUSED');
   const selected = chans.filter((c) => usable.some((u) => u.id === c));
@@ -110,7 +111,7 @@ export function Composer({ onDone, onBack }: { onDone: (id: string) => void; onB
           <section className="set-row__panel">
             <h2 className="set-row__title">1. Người nhận</h2>
             <OptionGroup aria-label="Cách chọn người nhận" value={kind} onValueChange={(v) => setKind(v as AudienceKind)} block={bp === 'mobile'}
-              options={[{ value: 'group', label: 'Theo nhóm' }, { value: 'team', label: 'Cả tổ' }, { value: 'pick', label: 'Chọn từng NNT' }]} />
+              options={[{ value: 'group', label: 'Theo nhóm' }, { value: 'team', label: 'Cả tổ' }, { value: 'pick', label: 'Từng NNT' }]} />
             {kind === 'group' && (
               <div className="field">
                 <label className="field__label" htmlFor="aud-group">Nhóm NNT{sendTeam ? ` trong ${teamName(sendTeam)}` : ''}</label>
@@ -216,7 +217,7 @@ export function Composer({ onDone, onBack }: { onDone: (id: string) => void; onB
 
       {shown && errors.length > 0 && <Feedback className="cfg-alert" severity="error" title={errors[0]} />}
       <div className="action-bar" role="region" aria-label="Gửi thông báo">
-        <span className="action-bar__state"><b className="num">{num(ids.length)}</b>&nbsp;NNT · {selected.length} kênh</span>
+        <span className="action-bar__state"><span><b className="num">{num(ids.length)}</b> NNT · {selected.length} kênh</span></span>
         <Button variant="outline" size={size} onClick={leave}>Hủy</Button>
         <Button size={size} onClick={() => (setShown(true), !errors.length && setConfirm(true))}>Xem trước và gửi</Button>
       </div>

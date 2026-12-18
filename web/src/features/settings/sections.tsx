@@ -16,7 +16,7 @@ function scheduleSections(ctx: Ctx): Section[] {
     {
       key: 'scan',
       title: 'Tự động tạo đợt nhắc hằng ngày',
-      desc: 'Tắt chỉ dừng lập danh sách mới; đợt đã tạo vẫn gửi tiếp.',
+      desc: 'Tắt thì không lập đợt mới; đợt đã tạo vẫn gửi.',
       summary: v.autoScan ? `${v.scanTime}, quét bù ${v.catchupTime}` : 'Quét tự động đang tắt',
       fields: ['autoScan', 'scanTime', 'catchupTime'],
       toggle: 'autoScan',
@@ -35,7 +35,7 @@ function scheduleSections(ctx: Ctx): Section[] {
     {
       key: 'send',
       title: 'Khung giờ gửi',
-      desc: 'Chỉ áp dụng cho nhắc việc; thông báo theo sự kiện gửi ngay.',
+      desc: 'Chỉ áp dụng cho nhắc việc. Tin theo sự kiện gửi ngay.',
       summary: `${v.sendStart}–${v.sendEnd}`,
       fields: ['sendStart', 'sendEnd'],
       content: (
@@ -60,8 +60,7 @@ function scheduleSections(ctx: Ctx): Section[] {
             <NumField k="minRuns" ctx={ctx} min={1} />
           </div>
           <p className="field__help">
-            Giữ đợt khi số thông báo lớn hơn {finite(v.growthFactor)} lần trung vị của tối đa {finite(v.historyRuns)} đợt gần nhất, khi đã có ít nhất{' '}
-            {finite(v.minRuns)} đợt.
+            Giữ đợt khi số thông báo gấp hơn {finite(v.growthFactor)} lần trung vị {finite(v.historyRuns)} đợt gần nhất (cần ít nhất {finite(v.minRuns)} đợt).
           </p>
         </>
       ),

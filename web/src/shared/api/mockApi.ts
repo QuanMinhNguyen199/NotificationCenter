@@ -1,6 +1,7 @@
 import type { HkdStatusCode } from '@/shared/data/hkdStatus';
 // Mock API trong bộ nhớ: mô phỏng độ trễ, phân trang phía server, lỗi và xung đột. Thay bằng API quản trị thật khi backend sẵn sàng.
 import { DAYS, OBLIGATION_CUTOFF, UPDATED_AT, UNITS, runs } from '@/shared/data/mock';
+import { matchesQuery } from '@/shared/lib/search';
 import { STAFF, TEAMS, officerOf } from '@/shared/data/org';
 import { ALL_UNITS } from '@/shared/data/taxUnits';
 import {
@@ -226,11 +227,8 @@ export interface Page<T> {
   total: number;
 }
 
-const matchQ = (t: Taxpayer, q: string) => {
-  if (!q) return true;
-  const s = q.trim().toLowerCase();
-  return t.name.toLowerCase().includes(s) || t.mst.includes(s);
-};
+// Tìm theo tên (không phân biệt dấu) hoặc MST.
+const matchQ = (t: Taxpayer, q: string) => !q.trim() || matchesQuery(t.name, q) || t.mst.includes(q.trim());
 
 export type NotificationRow = Notification & { taxpayer: Taxpayer };
 

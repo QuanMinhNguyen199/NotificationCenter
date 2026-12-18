@@ -62,7 +62,7 @@
 @media (prefers-reduced-motion: reduce) { .rank__bar { transition: none; } }
 
 /* Ô chọn phạm vi và chỉ số so sánh */
-.choice-select.leader-scope-select { width: 240px; max-width: 100%; }
+.choice-select.leader-scope-select { width: auto; min-width: 240px; max-width: 100%; flex-shrink: 0; } /* không cắt "Toàn bộ Thuế cơ sở" */
 /* Điện thoại: ô phạm vi trải hết hàng như ô phạm vi của Quản lý HKD, không cắt chữ "Toàn bộ Thuế cơ sở". */
 .shell--mobile .choice-select.leader-scope-select { width: 100%; }
 .choice-select.leader-metric-select { min-width: 240px; }

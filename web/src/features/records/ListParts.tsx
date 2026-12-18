@@ -1,20 +1,65 @@
 import { IconButton } from '@/shared/components/IconButton';
 import { ChevronLeft, ChevronRight, RotateCcw, Search as SearchIcon, X } from 'lucide-react';
 import { Input } from '@/shared/ui/input';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Skel } from '@/shared/components/Blocks';
 import { num } from '@/shared/lib/format';
 
 /* ---------- Thanh công cụ ---------- */
 
+/** Chờ sau lần gõ cuối rồi mới lọc: đủ nhanh để thấy kết quả theo từng chữ, không gọi API ở mỗi phím. */
+const SEARCH_DEBOUNCE = 250;
+
+/**
+ * Ô tìm kiếm lọc ngay trong lúc gõ (18/12/2026, yêu cầu người dùng). Enter hoặc nút tìm áp dụng tức thì.
+ * Bộ gõ tiếng Việt kiểu ghép chữ (Telex/VNI trên điện thoại, macOS): không lọc theo chữ đang ghép dở,
+ * chỉ lọc khi ghép xong (compositionend). Form submit gốc vốn đã bỏ qua Enter dùng để chốt chữ của bộ gõ.
+ */
 export function Search({ value, onSearch, placeholder, label }: { value: string; onSearch: (v: string) => void; placeholder: string; label: string }) {
   const [v, setV] = useState(value);
   const [prevValue, setPrevValue] = useState(value);
-  if (value !== prevValue) { setPrevValue(value); setV(value); }
-  // Chỉ tìm khi nhấn Enter hoặc nút tìm — không gọi lại API liên tục khi đang nhập.
-  return <form className="table-search" role="search" onSubmit={(e) => { e.preventDefault(); onSearch(v.trim()); }}>
-    <Input aria-label={label} placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)} />
-    {v && <IconButton variant="ghost" icon={X} label="Xóa nội dung tìm kiếm" onClick={() => { setV(''); onSearch(''); }} />}
+  const composing = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  // Giá trị đã gửi gần nhất, để không lọc lại khi chỉ thêm khoảng trắng hoặc khi bộ lọc bên ngoài đổi giá trị.
+  const sent = useRef(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setV(value);
+  }
+  useEffect(() => {
+    sent.current = value;
+  }, [value]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const apply = (next: string) => {
+    window.clearTimeout(timer.current);
+    const q = next.trim();
+    if (q === sent.current) return;
+    sent.current = q;
+    onSearch(q);
+  };
+  const schedule = (next: string) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => apply(next), SEARCH_DEBOUNCE);
+  };
+
+  return <form className="table-search" role="search" onSubmit={(e) => { e.preventDefault(); apply(v); }}>
+    <Input
+      type="search"
+      aria-label={label}
+      placeholder={placeholder}
+      value={v}
+      onChange={(e) => {
+        setV(e.target.value);
+        if (!composing.current) schedule(e.target.value);
+      }}
+      onCompositionStart={() => { composing.current = true; }}
+      onCompositionEnd={(e) => {
+        composing.current = false;
+        schedule(e.currentTarget.value);
+      }}
+    />
+    {v && <IconButton variant="ghost" icon={X} label="Xóa nội dung tìm kiếm" onClick={() => { setV(''); apply(''); }} />}
     <IconButton type="submit" variant="default" icon={SearchIcon} label="Tìm kiếm" />
   </form>;
 }

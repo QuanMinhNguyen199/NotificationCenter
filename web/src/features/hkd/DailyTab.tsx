@@ -25,10 +25,10 @@ export function DailyTab({ scope }: { scope: string }) {
   return (
     <div className={`hkd-tab${q.isPlaceholderData ? ' is-stale' : ''}`} aria-busy={q.isPlaceholderData}>
       <KpiStrip label="Chỉ số trong ngày">
-        <Kpi proposal info="So sánh với trung bình 7 ngày trước là cách đọc do nhóm thiết kế chọn." label="Tờ khai tiếp nhận hôm nay" value={d ? num(d.today.received) : <Skel w={80} h={28} />} note={d && `Trung bình 7 ngày trước: ${num(Math.round(d.avg7))}`} />
-        <Kpi proposal info="Kỳ 30 ngày và công thức tỷ lệ xử lý thành công là diễn giải của nhóm thiết kế." label="Tỷ lệ xử lý thành công" value={d ? pct(d.okRate * 100, 100) : <Skel w={80} h={28} />} note="30 ngày" />
-        <Kpi proposal info="Công thức: hồ sơ phải nộp đã nộp trên hồ sơ phải nộp, kỳ 30 ngày. Là diễn giải của nhóm thiết kế." label="Tỷ lệ nộp thuế theo hồ sơ" value={d ? pct(d.paidRate * 100, 100) : <Skel w={80} h={28} />} note="Hồ sơ đã nộp, 30 ngày gần nhất" />
-        <Kpi label="Số HKD sử dụng app, chưa nộp tờ khai" value={d ? num(d.appMissing) : <Skel w={80} h={28} />} note={d && `Trên ${num(d.registered)} hộ sử dụng app`} />
+        <Kpi proposal info="So với trung bình 7 ngày trước." label="Tờ khai tiếp nhận hôm nay" value={d ? num(d.today.received) : <Skel w={80} h={28} />} note={d && `Trung bình 7 ngày trước: ${num(Math.round(d.avg7))}`} />
+        <Kpi proposal info="Tờ khai xử lý thành công trên tờ khai tiếp nhận, kỳ 30 ngày." label="Tỷ lệ xử lý thành công" value={d ? pct(d.okRate * 100, 100) : <Skel w={80} h={28} />} note="30 ngày" />
+        <Kpi proposal info="Hồ sơ phải nộp đã nộp trên tổng hồ sơ phải nộp, kỳ 30 ngày." label="Tỷ lệ nộp thuế theo hồ sơ" value={d ? pct(d.paidRate * 100, 100) : <Skel w={80} h={28} />} note="Hồ sơ đã nộp, 30 ngày gần nhất" />
+        <Kpi label="Dùng app, chưa nộp tờ khai" value={d ? num(d.appMissing) : <Skel w={80} h={28} />} note={d && `Trên ${num(d.registered)} hộ sử dụng app`} />
       </KpiStrip>
       <div className="charts charts--even">
         <Panel title="Tờ khai theo ngày" className="dashboard-card--static">
@@ -55,7 +55,7 @@ export function DailyTab({ scope }: { scope: string }) {
             <span><i className="swatch" style={{ background: C.sent }} /> Xử lý thành công</span>
           </div>
         </Panel>
-        <Panel title="Số HKD sử dụng app, chưa nộp tờ khai" className="dashboard-card--static hkd-weekly">
+        <Panel title="HKD dùng app, chưa nộp tờ khai" className="dashboard-card--static hkd-weekly">
           {!d ? <SkelChart h={220} bars={8} legend={0} /> : (
             <ReactECharts
               aria-hidden="true"
@@ -77,7 +77,7 @@ export function DailyTab({ scope }: { scope: string }) {
               }}
             />
           )}
-          {d && <SrTable caption="Số HKD sử dụng app, chưa nộp tờ khai, theo tuần" head={['Tuần', 'Số hộ']} rows={d.weeks.map((w) => [w.label, num(w.value)])} />}
+          {d && <SrTable caption="HKD dùng app, chưa nộp tờ khai, theo tuần" head={['Tuần', 'Số hộ']} rows={d.weeks.map((w) => [w.label, num(w.value)])} />}
         </Panel>
       </div>
       {role === 'team' && <Panel title="Theo đơn vị" className="dashboard-card--static hkd-table">

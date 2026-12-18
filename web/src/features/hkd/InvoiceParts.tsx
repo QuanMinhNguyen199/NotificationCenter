@@ -6,11 +6,12 @@ import type { UnrecordedHousehold } from './invoiceApi';
 const PREVIEW_COUNT = 3;
 
 /** Tên hộ và MST. Hộ chưa ghi dòng sổ nào được nói ở cột hóa đơn (InvoicePreview), không gắn thêm nhãn ở đây. */
-export function Household({ h }: { h: UnrecordedHousehold }) {
+export function Household({ h, place }: { h: UnrecordedHousehold; place?: string }) {
   return (
     <span className="cell-tp">
       <span className="cell-tp__name">{h.name}</span>
       <span className="cell-tp__mst">MST {h.mst}</span>
+      {place && <span className="cell-tp__mst">{place}</span>}
     </span>
   );
 }
@@ -31,7 +32,12 @@ export function InvoicePreview({ h, flag = true }: { h: UnrecordedHousehold; fla
   const last = h.invoices[h.invoices.length - 1];
   // Hộ chưa ghi dòng sổ nào: cả kỳ đều sót, nên tóm tắt dải số thay cho vài số đầu.
   if (h.noLedger) {
-    return <p className="inv-lines__summary">{flag ? 'Chưa có dòng sổ nào: cả' : 'Cả'} {h.invoices.length} hóa đơn trong kỳ, {h.invoices.length > 1 ? `số ${first.no} đến ${last.no}` : `số ${first.no}`}</p>;
+    // Số hóa đơn đã có ở cột tiền ("118/118 hóa đơn"): ở đây chỉ nói tình trạng và dải số.
+    const range = h.invoices.length > 1 ? `số ${first.no}–${last.no}` : `số ${first.no}`;
+    return <p className="inv-lines__summary">
+      {flag && <span className="inv-lines__state">Chưa có dòng sổ nào</span>}
+      <span className="inv-lines__range">{range.replace(/^s/, 'S')}</span>
+    </p>;
   }
   const more = h.invoices.length - PREVIEW_COUNT;
   return (

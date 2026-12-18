@@ -1,5 +1,5 @@
 ---
-name: Quản trị thông báo
+name: Quản trị Hộ Kinh Doanh
 description: Bảng vận hành thông báo thuế cho quản trị trung tâm và cán bộ đơn vị; thời điểm và trạng thái đi trước, trang trí đi sau.
 colors:
   # Đồng bộ từ :root trong web/src/styles/styles.css ngày 11/11/2026 (sau critique/audit). Đây là nguồn đúng; các bảng màu cũ trong thân tài liệu đã bị thay.
@@ -169,7 +169,7 @@ components:
     height: "32px"
 ---
 
-# Design System: Quản trị thông báo
+# Design System: Quản trị Hộ Kinh Doanh
 
 ### Dải chỉ số (13/11/2026, thay mọi quyết định KPI trước đó)
 
@@ -303,7 +303,7 @@ Góc mềm vừa phải, theo bậc: 4px cho tag, skeleton, swatch; 6px cho nút
 - **Lỗi:** chữ danger 13px dưới trường.
 
 ### Navigation
-- **Sidebar:** 272px (04/11/2026). Khối đầu: logo 40px viền vàng 2px, tên sản phẩm 16px/700, dòng "Thuế thành phố Hà Nội" 13px, nút thu gọn; ngăn với danh sách bằng đường trắng 16%. Mục điều hướng cao 46px, bo 8px, 15px, icon 18px. Màu xem ghi chú "Quyết định triển khai" bên dưới.
+- **Sidebar:** 272px (04/11/2026). Khối đầu: logo 36px viền vàng 2px, tên sản phẩm 14px/700 một dòng (18/12/2026, tên "Quản trị Hộ Kinh Doanh" không vừa 16px cạnh nút thu gọn; trước đó logo 40px, tên 16px/700), dòng "Thuế thành phố Hà Nội" 13px, nút thu gọn; ngăn với danh sách bằng đường trắng 16%. Mục điều hướng cao 46px, bo 8px, 15px, icon 18px. Màu xem ghi chú "Quyết định triển khai" bên dưới.
 - **Thu gọn = ẩn hẳn, mở bằng hover-peek:** nút thu gọn cạnh logo đưa thanh bên ra khỏi màn; logo và nút mở chuyển lên topbar. Trỏ vào nút mở hoặc mép trái màn hình (10px) sau 120ms thì thanh bên trượt ra (translateX) đè lên nội dung, rời đi 260ms thì thu lại; Escape đóng và trả focus về nút mở. Bấm nút mở trên desktop là ghim lại; tablet không ghim được nên bấm là mở dạng phủ.
 - **Top bar:** breadcrumb faint với trang hiện tại text 500; tài khoản và nút "Bản demo" bên phải.
 - **Mobile:** bottom nav 2 mục có icon và chữ, active brand-ink 600.
@@ -591,6 +591,13 @@ Theo yêu cầu người dùng: thao tác Tìm, Xuất/Tải Excel, Làm mới, 
 - **Quyết định:** tách ô Năm riêng; danh sách kỳ chỉ thuộc năm đã chọn, tối đa 12 tháng hoặc 4 quý. Chế độ Năm chỉ cần ô năm. Đổi năm chọn kỳ cuối có dữ liệu, giữ năm khi đổi kiểu kỳ; năm chưa có quý đủ ba tháng hiển thị rỗng và khóa xuất Excel.
 - **Bằng chứng:** TypeScript/lint qua; trình duyệt kiểm tra lọc kỳ, xuất Excel, 375px không tràn ngang. Dữ liệu hiện chỉ có 2025–2026, chưa có dữ liệu thật từ 2022; danh sách năm lấy từ dữ liệu trả về.
 
+### Tra cứu nợ theo chương và tiểu mục (18/12/2026)
+
+- Thẻ Số dư nợ cuối kỳ ghi tháng chốt. Chú giải cột dùng nhãn Nợ tại từng kỳ.
+- Xếp chương có số dư từ cao xuống thấp và xếp tiểu mục trong từng chương. Mặc định hiện tối đa năm dòng ở mỗi cấp. Xem tất cả mở đủ danh mục. Tiểu mục chưa có số dư theo chương hiện trong danh sách tra cứu riêng.
+- **Thay đổi (18/12/2026, người dùng yêu cầu đủ danh mục trong file Info):** bảng phủ đủ 104 chương và 180 tiểu mục, hai cách xem. *Theo chương*: nhóm theo cấp quản lý (cấp xã, cấp tỉnh, cấp huyện ghi "bãi bỏ từ 01/7/2025", trung ương), nhóm có số dư lên trước; mỗi chương có số dư hiện năm tiểu mục đầu, mở thêm tại chỗ. *Theo tiểu mục*: nhóm theo mục (37 mục, ghi phân loại Thuế/Phí/Lệ phí/Thu khác), số dư cộng mọi chương, ghi chương có số dư dưới tên. Mặc định hiện mã có số dư; mỗi nhóm có một dòng "Còn n … chưa có số dư", mục trống gộp một dòng cuối bảng; nút "Hiện cả n mã chưa có số dư" mở đủ danh mục theo nhóm. Tìm kiếm tra toàn danh mục. Excel xuất đủ danh mục: theo chương, chi tiết chương × tiểu mục có số dư, theo tiểu mục. Tên chương ghi cấp vì 557, 757, 857 cùng tên; bỏ nhãn "Hạng"; có cột Tỷ trọng.
+- Ô tìm kiếm nhận mã và tên có dấu hoặc không dấu. Khi khớp một tiểu mục trong bảng, giữ chương chứa tiểu mục đó và số dư của cả chương. Nút Excel xuất các dòng có số dư theo kỳ và từ khóa đã áp dụng.
+
 ## Polish toàn web: bớt chữ phụ và chỗ lặp (18/12/2026)
 
 - **Yêu cầu người dùng:** xóa helper-text và sub-text không cần thiết, chỉnh margin, bỏ chỗ trùng hoặc overkill.
@@ -606,3 +613,26 @@ Theo yêu cầu người dùng: thao tác Tìm, Xuất/Tải Excel, Làm mới, 
 - **Bộ skeleton dùng chung** (`web/src/shared/components/Skeletons.tsx`): biểu đồ cột/đường (trục, lưới, cột, nhãn trục), thanh ngang (xếp hạng, cơ cấu), bảng (dòng tiêu đề, cột số căn phải), lịch tháng (7 × 5 ô), thẻ danh sách, cặp nhãn – giá trị, thẻ thiết lập, dải chỉ số. Mỗi khối giữ chiều cao của nội dung thật để không nhảy bố cục. Thay các khối xám lớn và hàng "Đang tải" ở Thiết lập.
 - **Trợ năng:** skeleton ẩn với trình đọc màn hình; một dòng trạng thái chung (`LoadingStatus`, `role="status"`) báo "Đang tải dữ liệu" khi có khối đang tải lần đầu. Chế độ màu cưỡng bức giữ khối skeleton bằng màu hệ thống GrayText. Theo guide skeleton của Modern Web Guidance, áp ở dạng component vì biểu đồ ECharts không có phần tử thật để tô tại chỗ.
 - **Chưa áp:** tab Nợ thuế (`DebtTab.tsx` đang được sửa song song), các ô nhỏ trong form Tạo lần gửi.
+
+## Ô tìm kiếm lọc trong lúc gõ (18/12/2026)
+
+- **Yêu cầu người dùng:** ô tìm cập nhật kết quả theo thời gian thực khi gõ. Thay quy tắc cũ "chỉ tìm khi nhấn Enter hoặc nút tìm" của component `Search` (danh sách thông báo, NNT, đợt gửi, đối chiếu hóa đơn, nợ theo chương và tiểu mục). Ô tìm Tài khoản và chọn NNT trong Tạo lần gửi vốn đã lọc khi gõ.
+- **Hành vi:** lọc sau 250ms kể từ phím cuối; Enter hoặc nút tìm áp dụng ngay; nút X xóa và bỏ lọc ngay. Danh sách đang có số thì giữ số cũ làm mờ tới khi có kết quả mới (quy tắc đổi bộ lọc 05/11). URL đổi bằng thay thế, không thêm lịch sử theo từng chữ.
+- **Bộ gõ tiếng Việt:** không lọc khi bộ gõ đang ghép chữ (composition), chỉ lọc khi ghép xong; Enter chốt chữ của bộ gõ không gửi form (theo guide IME-safe của Modern Web Guidance).
+- **Khớp không dấu:** mọi ô tìm dùng chung `shared/lib/search.ts`: bỏ dấu, đ → d, khớp mọi từ trong từ khóa ("nguyen" khớp "Nguyễn"). Trước đây danh sách NNT, thông báo, hóa đơn phân biệt dấu.
+- **Kiểm chứng:** gõ từng ký tự và giả lập bộ gõ ghép chữ trên trình duyệt: Danh sách nghĩa vụ 6.200 → 335 NNT với "Nguyen", giữ nguyên khi đang ghép "Trâ", 507 NNT khi chốt "Trần"; Đối chiếu hóa đơn 531 → 32 hộ.
+
+## Polish lần 2: bảng dễ đọc, bớt chữ lặp (18/12/2026)
+
+- **Yêu cầu người dùng:** đánh giá layout, polish cho đẹp và dễ dùng, bảng dễ đọc, xóa sub-text và helper-text thừa.
+- **Lỗi hiển thị:** trục dọc biểu đồ "Thông báo phát sinh theo ngày" dùng bước cố định 500, xem toàn thành phố (khoảng 46.000/ngày) ra hàng trăm nhãn chồng nhau. Đổi sang bước "đẹp" theo giá trị lớn nhất (khoảng 4 vạch).
+- **Bảng:** Gửi chủ động trên desktop thành bảng (Lần gửi, Người nhận, Kênh, Người tạo, Trạng thái) thay dòng dài nối bằng dấu chấm giữa; mobile giữ thẻ. Danh sách nghĩa vụ bỏ cột Trạng thái HKD (khoảng 94% "Đang hoạt động"), chỉ ghi trạng thái khác cạnh MST như bản mobile. Đợt tự động: cột "Đã gửi" chỉ ghi số đã gửi và tỷ lệ, tổng đã ở cột Thông báo / NNT.
+- **Bớt chữ lặp:** Đối chiếu hóa đơn ghi "Chưa có dòng sổ nào · số 957–1074" (số hóa đơn đã ở cột tiền), nút mobile "Xem hóa đơn". Nợ theo chương/tiểu mục: dòng phụ chỉ còn "Số dư cuối kỳ", ghi chú minh họa vào nhãn Đề xuất cạnh tiêu đề, số mã có/chưa có số dư đã ở nút "Hiện cả …". Lịch thông báo bỏ câu nhắc cuối tuần lặp ở mọi thứ Bảy, Chủ nhật (quy tắc đã ở nhãn Đề xuất), giữ ghi chú ngày lễ. Thanh dưới Tạo lần gửi bỏ khoảng trắng thừa giữa số và "NNT".
+
+## Không để từ hoặc mẩu câu đứng riêng một dòng (18/12/2026)
+
+- **Yêu cầu người dùng:** rà mọi màn ở mọi viewport, sửa chỗ một từ hoặc mẩu câu rơi xuống dòng riêng; biên tập câu chữ ngắn gọn (humanizer), xóa chỗ trùng. Quy tắc ghi trong `CLAUDE.md` (Định dạng và chữ).
+- **Cách kiểm:** script đo dòng chữ trên trình duyệt cho 17 màn × 360/390/768/1024/1440px và cả 3 tài khoản: báo nhãn ngắn (nút, tiêu đề cột, nhãn KPI, tab, pill, nhãn ô nhập) bị xuống dòng và dòng cuối mồ côi (≤2 âm tiết, hoặc 3 âm tiết khi ngắn hơn một phần ba dòng trước). Trước sửa 73 chỗ, sau sửa 0; thêm kiểm ô chọn bị cắt chữ.
+- **Rút chữ:** nhãn KPI "Cán bộ phản hồi trung bình", "Người dùng app HKD", "Dùng app, chưa nộp tờ khai", "Hộ sót hóa đơn", "Tiền chưa ghi sổ", "Phản hồi trung bình"; nút "Từng NNT"; tên kênh ngắn trong bảng Gửi chủ động. Mô tả loại thông báo bỏ phần trùng dòng Nhịp nhắc; mô tả Thiết lập, Kênh gửi, ghi chú phạm vi đợt gửi ngắn lại; tooltip bỏ câu lặp "diễn giải của nhóm thiết kế" (nhãn Đề xuất đã nói chưa chốt), bỏ ngoặc kép cong.
+- **Bố cục:** điện thoại ≤430px, dải chỉ số thành hàng nhãn trái, số phải; máy tính bảng 768–1023px dải chỉ số 2 cột. Đối chiếu hóa đơn ở 768–1199px gộp địa bàn, cán bộ vào dòng phụ dưới tên hộ; ô hóa đơn tách "Chưa có dòng sổ nào" và dải số thành hai dòng. Gửi chủ động dưới 1024px dùng thẻ, 1024–1199px bỏ cột Người tạo (đưa vào dòng phụ); người nhận tách nhóm và tổ. Đợt tự động: tên cơ sở dòng riêng. Thẻ kênh: nhãn trạng thái xuống dưới tên khi hẹp, nhãn khả năng đặt trên giá trị khi thẻ dưới 480px (container query). Ô chọn độ rộng cố định không bị co.
+- **CSS:** `text-wrap: balance` cho mô tả ngắn, ghi chú, tên dài, tiêu đề có nhãn, nhãn KPI (body vẫn `pretty`).

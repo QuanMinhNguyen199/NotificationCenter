@@ -89,9 +89,14 @@ export function InvoiceTab({ scope, scopeName }: { scope: string; scopeName: str
   const opened = d?.rows.find((h) => h.id === openId) ?? null;
 
   const cols: DataColumns<UnrecordedHousehold> = [
-    { title: 'Hộ kinh doanh', key: 'h', width: 240, render: (_, h) => <Household h={h} /> },
-    { title: 'Địa bàn', dataIndex: 'ward', width: 150 },
-    ...(showOfficer ? [{ title: 'Cán bộ phụ trách', dataIndex: 'officerName' as const, width: 160 }] : []),
+    // Máy tính bảng (768–1199px): địa bàn và cán bộ vào dòng phụ dưới tên hộ (như thẻ mobile) để cột hóa đơn đủ rộng.
+    ...(bp === 'tablet' ? [
+      { title: 'Hộ kinh doanh', key: 'h', render: (_: unknown, h: UnrecordedHousehold) => <Household h={h} place={`${h.ward}${showOfficer ? ` · ${h.officerName}` : ''}`} /> },
+    ] : [
+      { title: 'Hộ kinh doanh', key: 'h', width: 240, render: (_: unknown, h: UnrecordedHousehold) => <Household h={h} /> },
+      { title: 'Địa bàn', dataIndex: 'ward' as const, width: 150 },
+      ...(showOfficer ? [{ title: 'Cán bộ phụ trách', dataIndex: 'officerName' as const, width: 160 }] : []),
+    ]),
     { title: 'Hóa đơn chưa ghi sổ', key: 'i', render: (_, h) => <InvoicePreview h={h} flag={flag} /> },
     { title: 'Tiền chưa ghi sổ', key: 't', width: 150, align: 'right', render: (_, h) => <InvoiceTotal h={h} /> },
     {
@@ -124,7 +129,7 @@ export function InvoiceTab({ scope, scopeName }: { scope: string; scopeName: str
             </div>
             <span className="cell-faint">{h.ward}{showOfficer && ` · ${h.officerName}`}</span>
             <InvoicePreview h={h} flag={flag} />
-            <button type="button" className="link-btn inv-open" onClick={() => setOpenId(h.id)}>Xem {h.invoices.length} hóa đơn</button>
+            <button type="button" className="link-btn inv-open" onClick={() => setOpenId(h.id)} aria-label={`Xem ${h.invoices.length} hóa đơn chưa ghi sổ của ${h.name}`}>Xem hóa đơn</button>
           </article>
         ))}
       </div>
@@ -150,10 +155,10 @@ export function InvoiceTab({ scope, scopeName }: { scope: string; scopeName: str
   return (
     <div className="hkd-tab">
       <KpiStrip label="Kết quả đối chiếu hóa đơn với sổ doanh thu" busy={query.isPlaceholderData}>
-        <Kpi label="Hộ có hóa đơn chưa ghi sổ" tone="danger" value={s ? num(s.flaggedHouseholds) : skel} note={s && `trên ${num(s.checked)} hộ có xuất hóa đơn`} />
-        <Kpi label="Hóa đơn chưa ghi sổ" info="Hóa đơn bán ra trong kỳ mà không có dòng sổ doanh thu nào ghi số hóa đơn đó. Dòng sổ không ghi hóa đơn, như bán lẻ không xuất hóa đơn, không tính là sai." value={s ? num(s.unrecorded) : skel} note={s && `trên ${num(s.checkedInvoices)} hóa đơn bán ra`} />
-        <Kpi label="Tiền trên hóa đơn chưa ghi sổ" info="Tổng tiền thanh toán ghi trên các hóa đơn chưa ghi sổ." value={s ? money(s.unrecordedAmount) : skel} />
-        <Kpi label="Hộ không xuất hóa đơn" info="Hộ không xuất hóa đơn nào trong kỳ thì không có gì để đối chiếu. Số này không có nghĩa là hộ đã ghi sổ đủ." value={s ? num(s.notIssuing) : skel} note={s && `trên ${num(s.households)} hộ`} />
+        <Kpi label="Hộ sót hóa đơn" tone="danger" value={s ? num(s.flaggedHouseholds) : skel} note={s && `trên ${num(s.checked)} hộ có xuất hóa đơn`} />
+        <Kpi label="Hóa đơn chưa ghi sổ" info="Hóa đơn bán ra trong kỳ chưa có dòng sổ doanh thu nào ghi số của nó. Dòng sổ không ghi hóa đơn (bán lẻ) không tính là sai." value={s ? num(s.unrecorded) : skel} note={s && `trên ${num(s.checkedInvoices)} hóa đơn bán ra`} />
+        <Kpi label="Tiền chưa ghi sổ" info="Tổng tiền thanh toán ghi trên các hóa đơn chưa ghi sổ." value={s ? money(s.unrecordedAmount) : skel} />
+        <Kpi label="Hộ không xuất hóa đơn" info="Hộ không xuất hóa đơn trong kỳ nên không có gì để đối chiếu; không có nghĩa là đã ghi sổ đủ." value={s ? num(s.notIssuing) : skel} note={s && `trên ${num(s.households)} hộ`} />
       </KpiStrip>
       <section aria-label="Danh sách hóa đơn chưa ghi sổ">
         <ListToolbar

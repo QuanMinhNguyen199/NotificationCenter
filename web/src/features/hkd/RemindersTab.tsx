@@ -43,7 +43,7 @@ export function RemindersTab({ scope }: { scope: string }) {
         </p>
       )}
       {/* Phễu nhắc: Đã nhắc = Đã hoàn thành + Chưa hoàn thành. Ngưỡng doanh thu không có "hoàn thành" nên nằm ở bảng riêng bên dưới. */}
-      <Panel title={<span className="title-with-tip">Hiệu quả nhắc 30 ngày<ProtoBadge note="Cách đo “hoàn thành sau nhắc” là diễn giải của nhóm thiết kế: HKD đã nộp tờ khai hoặc nộp thuế sau khi được nhắc." /></span>} className="dashboard-card--static hkd-table">
+      <Panel title={<span className="title-with-tip">Hiệu quả nhắc 30 ngày<ProtoBadge note="Hoàn thành: HKD nộp tờ khai hoặc nộp thuế sau khi được nhắc." /></span>} className="dashboard-card--static hkd-table">
         {!d ? <SkelTable rows={3} cols={5} /> : (<>
           <table className="mini-table rem-table">
             <thead><tr><th scope="col">Loại nhắc</th><th scope="col">Đã nhắc</th><th scope="col">Đã hoàn thành</th><th scope="col">Tỷ lệ hoàn thành</th><th scope="col">Chưa hoàn thành</th></tr></thead>
@@ -75,7 +75,7 @@ export function RemindersTab({ scope }: { scope: string }) {
         </>)}
       </Panel>
       <Panel
-          title={<span className="title-with-tip">Ngưỡng doanh thu<ProtoBadge note="Ngưỡng gần mốc mặc định 80% là giá trị đề xuất trong bản mẫu." /></span>}
+          title={<span className="title-with-tip">Ngưỡng doanh thu<ProtoBadge note="Mức sắp đạt mặc định là 80% của mốc, sửa trong Thiết lập." /></span>}
           className="dashboard-card--static hkd-table"
           extra={<Button variant="outline" onClick={() => navigate('/thiet-lap', { muc: 'canh-bao-doanh-thu' })}>{canEditConfig ? 'Sửa ngưỡng' : 'Xem thiết lập'}</Button>}
         >

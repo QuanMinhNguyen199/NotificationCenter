@@ -60,3 +60,13 @@
 @media (pointer: coarse) {
   .stats-kpis__label .info-tip::before { content: ''; position: absolute; inset: -9px; }
 }
+
+/* Máy tính bảng hẹp: 4 ô một hàng làm nhãn bị bẻ dòng, dùng 2 cột. Điện thoại hẹp: mỗi chỉ số một hàng, nhãn trái, số phải. */
+@media (min-width: 768px) and (max-width: 1023px) { .stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 430px) {
+  .stats-kpis { grid-template-columns: minmax(0, 1fr); }
+  .stats-kpis__metric { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; column-gap: 12px; row-gap: 2px; align-items: center; min-height: 0; padding: 10px 14px; }
+  .stats-kpis__metric > * { grid-column: 1; }
+  .stats-kpis__metric > .stats-kpis__value { grid-column: 2; grid-row: 1 / span 2; justify-self: end; text-align: right; }
+  .stats-kpis__metric:last-child:nth-child(odd) { grid-column: auto; }
+}

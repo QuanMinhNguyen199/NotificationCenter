@@ -54,6 +54,9 @@ Mỗi nhiệm vụ chỉ một skill chủ trì phần visual: `unslop` khi ch�
 - Số `10.000`, ngày `dd/MM/yyyy`, giờ 24h, giờ Việt Nam. Số trong bảng và KPI dùng `tabular-nums`.
 - Câu chữ ngắn, cụ thể, giọng hành chính trung tính; không dấu chấm than, không chào hỏi, không quảng cáo. Nhãn thao tác nói rõ phạm vi và tác động ("Hủy phần chưa gửi", "Áp dụng cho đợt này").
 - Hộp thoại xác nhận nói rõ chuyện gì sẽ xảy ra và có hiệu lực khi nào (nguyên tắc 3 và 4 trong `PRODUCT.md`).
+- **Không bao giờ để một từ hoặc một mẩu câu đứng riêng một dòng.** Khi chữ xuống dòng, dòng cuối phải có ít nhất 3 từ (không để "mốc này", "NNT", "của cán bộ" rơi xuống một mình). Nhãn ngắn (nút, pill, tiêu đề cột, nhãn KPI, mục điều hướng, nhãn ô nhập) phải nằm trọn một dòng; câu một dòng không bị bẻ thành hai.
+  - Cách xử lý theo thứ tự: rút gọn chữ (bỏ từ thừa, dùng tên ngắn đã duyệt) → nới khung chứa hoặc đổi bố cục (đưa phần phụ xuống dòng riêng có chủ đích, giảm cột) → `text-wrap: balance` cho tiêu đề và nhãn nhiều dòng. Body đã có `text-wrap: pretty` nhưng chỉ tránh được một từ mồ côi, không đủ cho mẩu 2 từ.
+  - Không giảm cỡ chữ xuống dưới thang chữ của `DESIGN.md`, không cắt bằng dấu "…" thông tin cần đọc, không dùng `white-space: nowrap` làm tràn ngang để né lỗi này.
 
 **Màu và hình**
 - Đỏ brand chỉ dành cho "của mình" hoặc "cần xử lý": quá hạn, thất bại, danh sách phải đi nhắc, mốc hoặc đơn vị đang xem. Biểu đồ một chuỗi dùng cột trung tính `#CBD5E1`. Vàng `#FEDB00` chỉ dùng trên nền đỏ đậm.
@@ -80,7 +83,7 @@ Mỗi nhiệm vụ chỉ một skill chủ trì phần visual: `unslop` khi ch�
 1. `cd web && npm run check` (typecheck + oxlint) và `npm run build` phải qua. Dev server chạy ở `http://localhost:5200`.
 2. Chụp trước khi sửa, sau khi sửa chụp lại cùng viewport: 360, 390, 768, 1024, 1440px. Không cuộn ngang toàn trang; bảng rộng cuộn trong vùng riêng.
 3. Thử bằng cả 3 tài khoản xem thử: Nguyễn Minh An (lãnh đạo cơ sở), Trần Thu Hà (lãnh đạo tổ), Lê Văn Bình (cán bộ).
-4. Kiểm tra trạng thái đang tải, rỗng, lỗi, thành công của vùng đã sửa; nhãn dài, số lớn, chữ có dấu không bị cắt; phóng to chữ.
+4. Kiểm tra trạng thái đang tải, rỗng, lỗi, thành công của vùng đã sửa; nhãn dài, số lớn, chữ có dấu không bị cắt; phóng to chữ. Soát ảnh chụp ở mọi viewport: không dòng nào chỉ có một từ hoặc mẩu câu 1–2 từ, nhãn ngắn không bị xuống dòng.
 5. Bàn phím: Tab đúng thứ tự, focus nhìn thấy, Esc đóng drawer/modal và trả focus. Vùng chạm ≥44px, input mobile ≥16px, tương phản ≥4.5:1.
 6. Gom lỗi desktop và mobile trong một đợt, sửa một lượt, kiểm lại tối đa một đợt nữa. Không mở thêm vòng chỉ để đổi gu.
 7. Nếu thiếu trình duyệt, mạng hoặc công cụ trả phí, nói rõ phần nào chưa kiểm được. Không tuyên bố đã kiểm thử khi chưa chạy.

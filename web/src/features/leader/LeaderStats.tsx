@@ -73,9 +73,9 @@ function KpiRow({ data, error, onRetry }: { data?: CityData; error: boolean; onR
       <Kpi label="Tổng tờ khai tiếp nhận" value={values ? num(values.received) : sk} />
       {/* Thất bại = 100% − thành công, tự suy ra được nên không ghi thêm. */}
       <Kpi label="Xử lý thành công" value={values ? rate(values.okRate) : sk} note={selected && data && `${rank('okRate')} · Trung bình thành phố ${rate(data.avg.okRate)}`} />
-      <Kpi label="Thời gian phản hồi trung bình của cán bộ" value={values ? hours(values.avgHours) : sk} note={selected && data && `${rank('avgHours')} · Trung bình thành phố ${hours(data.avg.avgHours)}`} />
+      <Kpi label="Cán bộ phản hồi trung bình" value={values ? hours(values.avgHours) : sk} note={selected && data && `${rank('avgHours')} · Trung bình thành phố ${hours(data.avg.avgHours)}`} />
       {/* Tổng người dùng ứng dụng HKD; không quy ra tỷ lệ trên tổng HKD hay số đăng ký iHanoi. */}
-      <Kpi label="Tổng số người dùng app HKD" value={values ? num(values.users) : sk} />
+      <Kpi label="Người dùng app HKD" value={values ? num(values.users) : sk} />
     </KpiStrip>
   );
 }
@@ -167,7 +167,7 @@ function CityCompare({ data, error, onRetry }: { data?: CityData; error: boolean
       <div className="leader-section__head">
         <h3 id="leader-city" className="leader-section__title">
           <SectionTitle badges={<>
-            <ProtoBadge note="Tỷ lệ nộp tờ khai tạm tính = tờ khai đã nộp ÷ tờ khai phải nộp trong kỳ. Văn bản ghi “/ tổng tờ khai đã tiếp nhận”; cần nghiệp vụ chốt mẫu số. Tạm cho phép xem cả 25 Thuế cơ sở; giới hạn phạm vi theo quyền sẽ bổ sung sau." />
+            <ProtoBadge note="Tỷ lệ nộp tờ khai tạm tính bằng tờ khai đã nộp chia tờ khai phải nộp; văn bản ghi chia tổng tờ khai tiếp nhận, cần chốt mẫu số. Đang mở xem cả 25 cơ sở, chưa giới hạn theo quyền." />
           </>}>So sánh 25 Thuế cơ sở</SectionTitle>
         </h3>
       </div>
@@ -218,7 +218,7 @@ function OfficerSection({ unit }: { unit: string }) {
     <section className="leader-section" aria-labelledby="leader-officers">
       <div className="leader-section__head">
         <h3 id="leader-officers" className="leader-section__title">
-          <SectionTitle badges={<ProtoBadge note="Trước khi dùng để đánh giá cán bộ, lãnh đạo cần thống nhất cách tính, ngưỡng đúng hạn (tạm 48 giờ), ai được xem và cách tính khác biệt do địa bàn. Tỷ lệ đúng hạn là số giả lập." />}>{city ? 'Hiệu quả cán bộ của 25 Thuế cơ sở' : `Hiệu quả cán bộ trong ${unitName(unit)}`}</SectionTitle>
+          <SectionTitle badges={<ProtoBadge note="Cần thống nhất cách tính, ngưỡng đúng hạn (tạm 48 giờ), ai được xem và cách tính chênh lệch địa bàn trước khi dùng để đánh giá cán bộ. Tỷ lệ đúng hạn là số giả lập." />}>{city ? 'Hiệu quả cán bộ của 25 Thuế cơ sở' : `Hiệu quả cán bộ trong ${unitName(unit)}`}</SectionTitle>
         </h3>
       </div>
       <Panel className="dashboard-card--static">

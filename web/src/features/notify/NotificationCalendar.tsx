@@ -109,7 +109,7 @@ export function NotificationCalendar() {
   return (
     <Panel
       id="nt-cal-title"
-      title={<span className="nt-title">Lịch thông báo theo ngày<InfoTip label="Kênh và giờ gửi">Tất cả gửi qua thông báo đẩy iHanoi. Loại theo khung giờ gửi trong {INITIAL_CONFIG.sendStart}–{INITIAL_CONFIG.sendEnd} của ngày dự kiến; loại theo sự kiện gửi ngay khi có kết quả.</InfoTip><ProtoBadge note="Hạn rơi vào thứ Bảy, Chủ nhật hoặc ngày lễ được lùi sang ngày làm việc kế tiếp. Ngày nghỉ lễ không gửi tin theo khung giờ: nhắc hạn và nhắc chữ ký số gửi trước kỳ nghỉ, loại khác gửi sau kỳ nghỉ. Cuối tuần vẫn gửi. Danh sách ngày lễ là dữ liệu giả lập." /></span>}
+      title={<span className="nt-title">Lịch thông báo theo ngày<InfoTip label="Kênh và giờ gửi">Tất cả gửi qua thông báo đẩy iHanoi. Loại theo khung giờ gửi trong {INITIAL_CONFIG.sendStart}–{INITIAL_CONFIG.sendEnd} của ngày dự kiến; loại theo sự kiện gửi ngay khi có kết quả.</InfoTip><ProtoBadge note="Hạn rơi vào thứ Bảy, Chủ nhật hoặc ngày lễ lùi sang ngày làm việc kế tiếp. Ngày lễ không gửi theo khung giờ: nhắc hạn và nhắc chữ ký số gửi trước kỳ nghỉ, loại khác gửi sau. Cuối tuần vẫn gửi. Danh sách ngày lễ là giả lập." /></span>}
       className="nt-panel"
     >
       {head}
@@ -234,11 +234,10 @@ function DayDetail({ date, off, entries, filter, compact }: { date: string; off?
           <span className="nt-day__total"><b>{num(rows.length)}</b> thông báo{groups.length > 1 ? `, ${groups.length} loại` : ''}</span>
         </div>
       )}
-      {off && (
+      {/* Quy tắc cuối tuần đã nói ở nhãn Đề xuất cạnh tiêu đề lịch; chỉ ngày lễ cần nêu tên kỳ nghỉ tại chỗ. */}
+      {off?.kind === 'holiday' && (
         <p className={`nt-day__off nt-day__off--${off.kind}`}>
-          {off.kind === 'holiday'
-            ? <><b>Nghỉ lễ {off.name}.</b> Không gửi tin theo khung giờ trong ngày này; tin theo sự kiện vẫn gửi ngay.</>
-            : <>Cuối tuần: vẫn gửi tin như ngày thường. Hạn nộp rơi vào ngày này được lùi sang ngày làm việc kế tiếp.</>}
+          <b>Nghỉ lễ {off.name}.</b> Không gửi tin theo khung giờ trong ngày này; tin theo sự kiện vẫn gửi ngay.
         </p>
       )}
       {!rows.length && <BlockEmpty>Không có thông báo dự kiến trong ngày này.</BlockEmpty>}

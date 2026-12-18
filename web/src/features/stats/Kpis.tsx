@@ -56,7 +56,7 @@ const DEFS: Def[] = [
   { key: 'unique', label: 'NNT duy nhất', value: (s) => s.uniqueTaxpayers, note: () => '', selected: (p) => p.tab === 'taxpayers' && p.notified },
   {
     key: 'response',
-    label: 'Thời gian phản hồi trung bình',
+    label: 'Phản hồi trung bình',
     value: (s) => s.avgResponse,
     render: (v) => <Duration min={v} />,
     note: (s) => (s.avgResponse == null ? 'Chưa có mốc tiếp nhận' : ''),

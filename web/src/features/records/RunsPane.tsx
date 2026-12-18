@@ -21,14 +21,15 @@ import { pagination, unitName, type SetFn } from './listHelpers';
 
 const RUN_OPTIONS = [{ value: 'all', label: 'Mọi trạng thái đợt' }, ...(Object.keys(RUN) as RunStatus[]).map((k) => ({ value: k, label: RUN[k].label }))];
 
-export function RunProgress({ r }: { r: SendRun }) {
+/** compact: dùng trong bảng (tổng đã có ở cột Thông báo / NNT, tiêu đề cột đã nói "Đã gửi"). */
+export function RunProgress({ r, compact }: { r: SendRun; compact?: boolean }) {
   return (
     <div className="progress">
       <div className="progress__track" role="progressbar" aria-valuemin={0} aria-valuemax={r.total} aria-valuenow={r.sent} aria-label="Tiến độ đã gửi">
         <div className="progress__fill" style={{ width: `${(r.sent / Math.max(r.total, 1)) * 100}%` }} />
       </div>
       <span className="progress__label">
-        Đã gửi {num(r.sent)}/{num(r.total)} · {pct(r.sent, r.total)}
+        {compact ? `${num(r.sent)} · ${pct(r.sent, r.total)}` : `Đã gửi ${num(r.sent)}/${num(r.total)} · ${pct(r.sent, r.total)}`}
       </span>
     </div>
   );
@@ -50,10 +51,12 @@ export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; 
     {
       title: 'Mã đợt / ngày',
       key: 'id',
+      width: 170,
       render: (_, r) => (
         <span className="cell-tp">
           <span className="cell-tp__name id">{r.id}</span>
-          <span className="cell-tp__mst">{dmy(r.date)}{city && ` · ${unitName(r.unit)}`}</span>
+          <span className="cell-tp__mst">{dmy(r.date)}</span>
+          {city && <span className="cell-tp__mst">{unitName(r.unit)}</span>}
         </span>
       ),
     },
@@ -70,7 +73,7 @@ export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; 
         </span>
       ),
     },
-    { title: 'Đã gửi / tổng', key: 'pr', width: 240, render: (_, r) => <RunProgress r={r} /> },
+    { title: 'Đã gửi', key: 'pr', width: 200, render: (_, r) => <RunProgress r={r} compact /> },
     { title: 'Trạng thái', key: 's', width: 170, render: (_, r) => <Pill map={RUN} value={r.status} /> },
     {
       title: <span className="sr-only">Thao tác</span>,
@@ -90,7 +93,7 @@ export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; 
       {/* Đợt tự động lập chung cho cả cơ sở: chỉ nhắc khi phạm vi đang xem hẹp hơn cơ sở, vì lúc đó số trong đợt gồm cả NNT ngoài phạm vi. */}
       {!isUnitScope(p.unit) && (
         <p className="runs-scope">
-          Đợt tự động được lập chung cho toàn {unitName(OWN_UNIT)}, nên số thông báo và NNT trong đợt gồm cả NNT ngoài phạm vi đang xem.
+          Đợt lập chung cho cả {unitName(OWN_UNIT)}, nên số trong đợt gồm cả NNT ngoài phạm vi đang xem.
         </p>
       )}
       <ListToolbar

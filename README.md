@@ -1,4 +1,4 @@
-# Quản trị thông báo
+# Quản trị Hộ Kinh Doanh
 
 Web quản trị hệ thống thông báo Engagement gửi tới người nộp thuế (NNT) hộ kinh doanh qua iHanoi, dành cho cán bộ Thuế thành phố Hà Nội. Cán bộ dùng web để theo dõi thông báo đã gửi, thiết lập lịch rà soát và khung giờ gửi, và phân quyền tài khoản theo tổ.
 

@@ -1,12 +1,62 @@
 .debt-chart { min-width: 0; }
 .debt-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .debt-tab .chart-legend span { white-space: normal; }
+.debt-breakdown__toolbar { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.debt-breakdown__toolbar .table-search { flex: 1 1 280px; max-width: 420px; }
+.debt-breakdown__toolbar .excel-btn { margin-inline-start: auto; }
+.debt-breakdown__count { margin-block: 0 8px; }
 .debt-breakdown table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.debt-breakdown th, .debt-breakdown td { padding: 8px; border-bottom: 1px solid var(--rule); text-align: right; }
+.debt-breakdown th, .debt-breakdown td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
 .debt-breakdown th:first-child { text-align: left; }
-.debt-breakdown th[scope='row'] { padding-inline-start: 16px; font-weight: 500; }
-.debt-chapter { background: var(--color-bg-app); }
+.debt-breakdown td, .debt-breakdown thead th { white-space: nowrap; }
+.debt-cell-label { display: none; }
+.debt-breakdown thead th:first-child { width: 56%; }
+.debt-breakdown thead th:last-child { width: 9%; }
+/* Ba tầng: nhóm (cấp quản lý hoặc mục) → chương → tiểu mục. Nhóm có nền, các tầng dưới thụt lề. */
+.debt-group { background: var(--color-bg-app); }
+.debt-group th, .debt-group td { font-weight: 650; }
+.debt-group__meta { color: var(--text-muted); font-weight: 400; font-size: 13px; }
+.debt-chapter th { padding-inline-start: 18px; }
+.debt-chapter td, .debt-code { font-weight: 600; }
+.debt-item th { padding-inline-start: 18px; font-weight: 400; }
+.debt-item--deep th { padding-inline-start: 36px; }
+.debt-item__chapters { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12px; }
+/* Mã trong danh mục nhưng chưa có số dư: chữ phụ, vẫn đọc được (tương phản muted ≥ 4.5:1). */
+.debt-row--empty th, .debt-row--empty td, .debt-row--empty .debt-code { color: var(--text-muted); font-weight: 400; }
+.debt-empty-note td { text-align: left; padding-inline-start: 18px; color: var(--text-muted); font-size: 13px; white-space: normal; }
+.debt-breakdown .debt-more--item td { padding-inline-start: 18px; }
+.debt-empty-note--end td { padding-block: 12px; }
+.debt-breakdown__status { margin: -4px 0 8px; }
+.debt-breakdown__status .top-rows__toggle { margin-top: 0; }
+.debt-breakdown__status .chart-note { margin: 0; }
+/* Nút xem thêm tiểu mục nằm ngay dưới chương của nó, thẳng lề với tên tiểu mục. */
+.debt-breakdown .debt-more td { text-align: left; padding-block: 2px 6px; padding-inline-start: 36px; }
+.debt-breakdown .debt-more .top-rows__toggle { margin-top: 0; }
+.debt-breakdown__nobalance { margin: 12px 0 0; }
 @media (max-width: 767px) {
   .debt-filters { width: 100%; }
   .debt-filters .choice-select { flex: 1 1 120px; min-width: 0; }
+  .debt-breakdown__toolbar { gap: 4px 8px; }
+  .debt-breakdown__toolbar .table-search { flex: 1 0 100%; max-width: none; }
+  .debt-breakdown__toolbar .segmented { flex: 1; min-width: 0; }
+  .debt-breakdown__toolbar .table-search input { font-size: 16px; min-height: 44px; }
+  .debt-breakdown table, .debt-breakdown tbody { display: block; }
+  .debt-breakdown thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .debt-breakdown tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 12px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .debt-breakdown tbody th, .debt-breakdown tbody td { padding: 0; border-bottom: 0; text-align: start; }
+  .debt-breakdown tbody th { grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .debt-breakdown tbody .debt-chapter { padding-inline-start: 16px; }
+  .debt-breakdown tbody .debt-item { padding-inline-start: 16px; }
+  .debt-breakdown tbody .debt-item--deep { padding-inline-start: 28px; }
+  .debt-breakdown tbody .debt-empty-note { display: block; padding: 6px 10px 8px 16px; }
+  .debt-breakdown tbody .debt-empty-note td { display: block; padding: 0; }
+  .debt-breakdown tbody .debt-more { display: block; padding: 4px 10px 8px 20px; }
+  .debt-breakdown tbody .debt-more td { display: block; padding: 0; }
+  .debt-cell-label { display: block; color: var(--text-muted); font-size: 12px; font-weight: 500; }
 }
