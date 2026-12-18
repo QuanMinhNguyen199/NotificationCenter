@@ -269,7 +269,7 @@ export default function ConfigPage() {
           <div className="action-bar" role="region" aria-label="Lưu thiết lập">
             <span className={`action-bar__state${dirty ? ' action-bar__state--dirty' : saved ? ' action-bar__state--saved' : ''}`} aria-live="polite" key={dirty ? 'dirty' : saved ? 'saved' : 'idle'}>
               {!dirty && saved ? <CircleCheck className="size-4" aria-hidden="true" /> : <i className="action-bar__dot" aria-hidden="true" />}
-              {dirty ? `Có thay đổi chưa lưu (${dirtyKeys.length})` : saved ?? 'Chưa có thay đổi'}
+              {dirty ? 'Có thay đổi chưa lưu' : saved ?? 'Chưa có thay đổi'}
             </span>
             {!mobile && (
               <Button variant="outline" onClick={api.discard} disabled={!dirty}>

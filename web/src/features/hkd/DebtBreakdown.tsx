@@ -9,7 +9,7 @@ import { SkelTable } from '@/shared/components/Skeletons';
 import { TOP_N } from '@/shared/components/TopRows';
 import { Search } from '@/features/records/ListParts';
 import { num } from '@/shared/lib/format';
-import { downloadXlsx } from '@/shared/lib/xlsx';
+import { downloadXlsxBook, type Cell } from '@/shared/lib/xlsx';
 import { money } from './hkdChart';
 import type { DebtSnapshot } from './hkdApi';
 import catalog from './debtCatalog.json';
@@ -121,30 +121,48 @@ export function DebtBreakdown({ current, scopeName, loading, stale }: {
   const exportBreakdown = () => {
     if (!current) return;
     const keep = (text: string) => !searching || matches(text);
-    downloadXlsx(`no-thue-chuong-tieu-muc-${current.month.replace('/', '-')}`, [
-      [title, scopeName, current.month],
+    // Ba bảng, ba trang tính: mỗi trang chỉ các cột của bảng đó nên vừa một màn hình, không cuộn ngang.
+    const head = (sheet: string): Cell[][] => [
+      [`${title} · ${sheet}`],
+      [`${scopeName} · Số dư cuối ${current.month}${searching ? ` · Từ khóa: ${query}` : ''}`],
       [demoNote],
-      ...(searching ? [[`Từ khóa: ${query}`]] : []),
       [],
-      ['THEO CHƯƠNG (đủ danh mục)'],
-      ['Cấp quản lý', 'Mã chương', 'Tên chương', 'Số dư nợ (đồng)', 'Nợ quá hạn (đồng)', 'Tỷ trọng (%)'],
-      ...CHAPTERS.filter((c) => keep(chapterText(c)) || byChapter.get(c)?.items.some((x) => keep(itemText(x.code)))).map((c) => {
-        const b = byChapter.get(c);
-        return [chapterLevels[c], c, chapterNames[c], b?.amount ?? 0, b?.overdue ?? 0, b && total ? Math.round((b.amount / total) * 1000) / 10 : 0];
-      }),
-      [],
-      ['CHI TIẾT CHƯƠNG × TIỂU MỤC CÓ SỐ DƯ'],
-      ['Mã chương', 'Tên chương', 'Mã tiểu mục', 'Tên tiểu mục', 'Số dư nợ (đồng)', 'Nợ quá hạn (đồng)'],
-      ...[...byChapter].flatMap(([c, b]) => b.items.filter((x) => keep(chapterText(c)) || keep(itemText(x.code)))
-        .map((x) => [c, chapterNames[c], x.code, itemNames[x.code], x.amount, x.overdue])),
-      [],
-      ['THEO TIỂU MỤC (đủ danh mục, cộng mọi chương)'],
-      ['Phân loại', 'Mã mục', 'Tên mục', 'Mã tiểu mục', 'Tên tiểu mục', 'Số dư nợ (đồng)', 'Nợ quá hạn (đồng)', 'Chương có số dư'],
-      ...ITEMS.filter((t) => keep(itemText(t))).map((t) => {
-        const b = byItem.get(t);
-        return [itemKinds[t], itemMuc[t], mucNames[itemMuc[t]], t, itemNames[t], b?.amount ?? 0, b?.overdue ?? 0, b?.chapters.join(', ') ?? ''];
-      }),
-    ], 'Chương và tiểu mục');
+    ];
+    const level = (c: string) => LEVELS.find((l) => l.key === chapterLevels[c])?.label ?? chapterLevels[c];
+    const share = (amount?: number) => (amount && total ? Math.round((amount / total) * 1000) / 10 : 0);
+    downloadXlsxBook(`no-thue-chuong-tieu-muc-${current.month.replace('/', '-')}`, [
+      {
+        name: 'Theo chương',
+        rows: [
+          ...head('Theo chương'),
+          ['Cấp', 'Mã chương', 'Tên chương', 'Số dư nợ (đồng)', 'Nợ quá hạn (đồng)', 'Tỷ trọng (%)'],
+          ...CHAPTERS.filter((c) => keep(chapterText(c)) || byChapter.get(c)?.items.some((x) => keep(itemText(x.code)))).map((c) => {
+            const b = byChapter.get(c);
+            return [level(c), c, chapterNames[c], b?.amount ?? 0, b?.overdue ?? 0, share(b?.amount)];
+          }),
+        ],
+      },
+      {
+        name: 'Chương và tiểu mục',
+        rows: [
+          ...head('Chi tiết chương và tiểu mục có số dư'),
+          ['Mã chương', 'Cấp', 'Mã tiểu mục', 'Tên tiểu mục', 'Số dư nợ (đồng)', 'Nợ quá hạn (đồng)'],
+          ...[...byChapter].flatMap(([c, b]) => b.items.filter((x) => keep(chapterText(c)) || keep(itemText(x.code)))
+            .map((x) => [c, level(c), x.code, itemNames[x.code], x.amount, x.overdue])),
+        ],
+      },
+      {
+        name: 'Theo tiểu mục',
+        rows: [
+          ...head('Theo tiểu mục, cộng mọi chương'),
+          ['Mục', 'Mã tiểu mục', 'Tên tiểu mục', 'Số dư nợ (đồng)', 'Nợ quá hạn (đồng)', 'Chương có số dư'],
+          ...ITEMS.filter((t) => keep(itemText(t))).map((t) => {
+            const b = byItem.get(t);
+            return [`${itemMuc[t]} · ${mucNames[itemMuc[t]]}`, t, itemNames[t], b?.amount ?? 0, b?.overdue ?? 0, b?.chapters.join(', ') ?? ''];
+          }),
+        ],
+      },
+    ]);
   };
 
   const cells = (s?: Sum) => <>
@@ -242,7 +260,7 @@ export function DebtBreakdown({ current, scopeName, loading, stale }: {
   )), !full && emptyMucs.length > 0 && (
     <tbody key="empty-mucs">
       <tr className="debt-empty-note debt-empty-note--end">
-        <td colSpan={4}>Còn {num(emptyMucs.length)} mục ({num(emptyMucs.reduce((n, g) => n + g.empty.length, 0))} tiểu mục) chưa có số dư trong kỳ: {emptyMucs.slice(0, 6).map((g) => mucNames[g.muc].toLowerCase()).join('; ')}{emptyMucs.length > 6 ? '…' : ''}</td>
+        <td colSpan={4}>Còn {num(emptyMucs.length)} mục chưa có số dư trong kỳ: {emptyMucs.slice(0, 6).map((g) => mucNames[g.muc].toLowerCase()).join('; ')}{emptyMucs.length > 6 ? '…' : ''}</td>
       </tr>
     </tbody>
   )];

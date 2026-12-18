@@ -21,7 +21,7 @@ export function NotificationTypes() {
         const list = TYPES.filter((t) => t.mode === m.mode);
         return (
           <section key={m.mode} className="nt-mode" aria-labelledby={`nt-mode-${m.mode}`}>
-            <h2 id={`nt-mode-${m.mode}`} className="nt-mode__title">{m.title} <span className="nt-group__count">({list.length})</span></h2>
+            <h2 id={`nt-mode-${m.mode}`} className="nt-mode__title">{m.title}</h2>
             <p className="nt-mode__desc">{m.desc}</p>
             <ul className="nt-types">{list.map((t) => <TypeCard key={t.id} t={t} />)}</ul>
           </section>

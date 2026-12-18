@@ -252,7 +252,7 @@ export default function LeaderStats() {
       <div className="leader-section__head">
         <h2 className="leader-section__title">Kết quả cơ sở</h2>
         <ChoiceSelect aria-label="Phạm vi kết quả cơ sở" prefix="Phạm vi:" value={unit} onValueChange={setUnit} options={CITY_SCOPES} className="leader-scope-select" />
-        <span className="scope-text"><span className="scope-text__label">Kỳ:</span>{dmy(PERIOD_FROM)} – {dmy(AS_OF)} (30 ngày)</span>
+        <span className="scope-text"><span className="scope-text__label">Kỳ:</span>{dmy(PERIOD_FROM)} – {dmy(AS_OF)}</span>
       </div>
       <KpiRow data={data} error={city.isError} onRetry={() => city.refetch()} />
       <MobileDisclosure label="So sánh 25 Thuế cơ sở"><CityCompare data={data} error={city.isError} onRetry={() => city.refetch()} /></MobileDisclosure>

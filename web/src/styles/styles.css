@@ -1882,3 +1882,13 @@ dd, .ch-card__desc, .set-row__desc, .field__help, .nt-mode__desc, .kpi__note, .n
   .hkd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hkd-kpis > .hkd-kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* ---------- Bố cục ổn định khi chuyển tab, chuyển màn (18/12/2026) ----------
+   Trang cuộn bằng html: tab ngắn không có thanh cuộn, tab dài có, nên bề rộng nội dung và header lệch 10–17px mỗi lần đổi.
+   Luôn giữ chỗ cho thanh cuộn. Điện thoại ẩn thanh cuộn (scrollbar-width: none) nên không mất chỗ. */
+html { scrollbar-gutter: stable; }
+/* Radix (dialog, drawer, select, menu) khóa cuộn bằng overflow: hidden trên body rồi bù margin-right bằng bề rộng thanh cuộn.
+   Chỗ thanh cuộn đã được giữ sẵn nên bỏ phần bù, nếu không mở dialog sẽ đẩy trang sang trái. */
+html body[data-scroll-locked] { margin-right: 0 !important; }
+/* Thanh lọc dính đầu tab (Đợt tự động): ô lọc thẳng hàng với khối đầu của các tab khác. */
+.view-tabs--page > [data-slot="tabs-content"] > .filters-dock { margin-top: -10px; }

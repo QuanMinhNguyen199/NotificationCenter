@@ -68,7 +68,7 @@ export function SendEffectiveness() {
       <h2 className="sr-only">Hiệu quả gửi 30 ngày</h2>
       <p className="scope-text">
         <span className="scope-text__label">Kỳ:</span>
-        {d ? `${dmy(d.from)} – ${dmy(d.to)} (30 ngày) · ${scope}` : `30 ngày tới ${dmy(DEMO_TODAY)} · ${scope}`}
+        {d ? `${dmy(d.from)} – ${dmy(d.to)} · ${scope}` : `30 ngày tới ${dmy(DEMO_TODAY)} · ${scope}`}
       </p>
     </div>
   );

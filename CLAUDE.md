@@ -57,6 +57,7 @@ Mỗi nhiệm vụ chỉ một skill chủ trì phần visual: `unslop` khi ch�
 - **Không bao giờ để một từ hoặc một mẩu câu đứng riêng một dòng.** Khi chữ xuống dòng, dòng cuối phải có ít nhất 3 từ (không để "mốc này", "NNT", "của cán bộ" rơi xuống một mình). Nhãn ngắn (nút, pill, tiêu đề cột, nhãn KPI, mục điều hướng, nhãn ô nhập) phải nằm trọn một dòng; câu một dòng không bị bẻ thành hai.
   - Cách xử lý theo thứ tự: rút gọn chữ (bỏ từ thừa, dùng tên ngắn đã duyệt) → nới khung chứa hoặc đổi bố cục (đưa phần phụ xuống dòng riêng có chủ đích, giảm cột) → `text-wrap: balance` cho tiêu đề và nhãn nhiều dòng. Body đã có `text-wrap: pretty` nhưng chỉ tránh được một từ mồ côi, không đủ cho mẩu 2 từ.
   - Không giảm cỡ chữ xuống dưới thang chữ của `DESIGN.md`, không cắt bằng dấu "…" thông tin cần đọc, không dùng `white-space: nowrap` làm tràn ngang để né lỗi này.
+- **Không gắn số đếm trong ngoặc cạnh tiêu đề, tên mục, nút hay trạng thái** ("Theo khung giờ (5)", "Kết quả hồ sơ (117 hộ)", "Xem danh sách (274.432)", "(còn 112)", "(30 ngày)" sau khoảng ngày). Số cần đọc thì đặt ở ô số, cột hoặc câu riêng. Ngoặc chỉ dùng cho định nghĩa ngưỡng hoặc phạm vi ("Sắp hạn (0–7 ngày)", "Đúng hạn (≤ 48 giờ)", "(cấp xã)").
 
 **Màu và hình**
 - Đỏ brand chỉ dành cho "của mình" hoặc "cần xử lý": quá hạn, thất bại, danh sách phải đi nhắc, mốc hoặc đơn vị đang xem. Biểu đồ một chuỗi dùng cột trung tính `#CBD5E1`. Vàng `#FEDB00` chỉ dùng trên nền đỏ đậm.

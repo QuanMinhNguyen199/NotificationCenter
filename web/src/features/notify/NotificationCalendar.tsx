@@ -255,7 +255,7 @@ function DayDetail({ date, off, entries, filter, compact }: { date: string; off?
           )}
           <section className="nt-group" id={listId} aria-labelledby={`${listId}-h`} aria-live="polite">
             <h4 id={`${listId}-h`} className="nt-group__title">
-              {active.t.label} <span className="nt-group__count">({num(active.list.length)} hộ)</span>
+              {active.t.label}
               {active.t.id === 'overdue' && <ProtoBadge note={<>Mức quá hạn: {SEVERITY.map((s) => `${s.label} ${s.level === 3 ? `trên ${s.from - 1}` : `${s.from}–${s.to}`} ngày, nhắc ${s.every} ngày/lần`).join('; ')}.</>} />}
               <span className="nt-group__mode">{active.t.mode === 'window' ? `Gửi theo khung giờ ${INITIAL_CONFIG.sendStart}–${INITIAL_CONFIG.sendEnd}` : 'Gửi ngay khi có kết quả'}</span>
             </h4>
@@ -277,7 +277,7 @@ function DayDetail({ date, off, entries, filter, compact }: { date: string; off?
             </ul>
             {rest > 0 && (
               <Button variant="outline" size="sm" className="nt-more" onClick={() => setLimit((l) => l + MORE)}>
-                Hiện thêm {num(Math.min(MORE, rest))} hộ <span className="nt-more__rest">(còn {num(rest)})</span>
+                Hiện thêm {num(Math.min(MORE, rest))} hộ
               </Button>
             )}
           </section>

@@ -161,7 +161,7 @@ export default function StatsPage() {
 
       {leader && (
         <button type="button" className="top-rows__toggle stats-list-toggle" aria-expanded={listOpen} aria-controls="detail" onClick={() => setListOpen((v) => !v)}>
-          {listOpen ? <>Ẩn danh sách thông báo <ChevronUp aria-hidden="true" /></> : <>Xem danh sách thông báo{s ? ` (${num(s.total)})` : ''} <ChevronDown aria-hidden="true" /></>}
+          {listOpen ? <>Ẩn danh sách thông báo <ChevronUp aria-hidden="true" /></> : <>Xem danh sách thông báo <ChevronDown aria-hidden="true" /></>}
         </button>
       )}
       {showList && <DetailTabs p={p} set={set} open={openDetail} reset={resetFilters} />}
