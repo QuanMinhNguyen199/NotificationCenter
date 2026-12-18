@@ -13,6 +13,7 @@ import { StatusPill } from '@/shared/components/Status';
 import { ProtoBadge } from '@/shared/components/Proto';
 import { RATING_LABEL, fetchQa, rateQa, type QaItem, type QaRating } from '@/shared/api/profileApi';
 import { officerOf, TEAMS } from '@/shared/data/org';
+import { detailIncludesOwnUnit } from '@/shared/data/taxUnits';
 import { taxpayers } from '@/shared/data/mock';
 import { useCurrentUser, useStaff } from '@/shared/demo/useDemo';
 import { downloadXlsx } from '@/shared/lib/xlsx';
@@ -29,7 +30,7 @@ type QaRow = QaItem & { taxpayer: (typeof taxpayers)[number] };
 function useScopeIds(scope: string) {
   const staff = useStaff();
   return useMemo(() => {
-    if (scope === 'ALL') return null;
+    if (detailIncludesOwnUnit(scope)) return null;
     const owners = new Set(TEAMS.some((t) => t.id === scope) ? staff.filter((s) => s.team === scope).map((s) => s.id) : [scope]);
     const ids = new Set<number>();
     officerOf.forEach((o, id) => owners.has(o) && ids.add(id));

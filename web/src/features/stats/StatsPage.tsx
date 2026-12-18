@@ -1,5 +1,6 @@
 import { MobileDisclosure } from '@/shared/components/MobileDisclosure';
 import { useBreakpoint, useReducedMotion } from '@/shared/lib/useMedia';
+import { SkelKpis } from '@/shared/components/Skeletons';
 import { lazy, Suspense, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { usePermissions } from '@/shared/demo/useDemo';
@@ -9,6 +10,7 @@ import { RUN } from '@/shared/lib/status';
 import { num } from '@/shared/lib/format';
 import { Skel } from '@/shared/components/Blocks';
 import { BlockError, StaleNotice } from '@/shared/components/Blocks';
+import { isUnitScope } from '@/shared/data/taxUnits';
 import { dmyhm } from '@/shared/lib/format';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { IconButton } from '@/shared/components/IconButton';
@@ -68,7 +70,12 @@ export default function StatsPage() {
       <h1 className="sr-only">Thống kê</h1>
 
       {role === 'base' && (
-        <Suspense fallback={<Skel w="100%" h={180} />}>
+        <Suspense fallback={
+          <div className="leader-page" aria-hidden="true">
+            <div className="leader-section__head"><Skel w={140} h={22} /><Skel w={240} h={36} /></div>
+            <SkelKpis n={5} />
+          </div>
+        }>
           <LeaderStats />
         </Suspense>
       )}
@@ -77,26 +84,41 @@ export default function StatsPage() {
       <FilterBar
         p={p}
         stamp={<Freshness at={s?.updatedAt} busy={summary.isFetching && !!s} onRefresh={() => qc.invalidateQueries()} />}
-        apply={(d) => set({ unit: d.unit, from: d.from, to: d.to, group: d.group, day: null, page: 1 })} />
+        apply={(d) => set({ unit: d.unit, from: d.from, to: d.to, group: d.group, day: null, page: 1, detail: d.unit === p.unit ? p.detail : null })} />
 
-
-      {/* Phát hiện chính: đợt đang vận hành, một lần bấm tới thao tác */}
+      <>
+      {/* Phát hiện chính: đợt đang vận hành, một lần bấm tới thao tác. Toàn thành phố có nhiều đợt cùng chạy thì gộp một dòng. */}
       <div className="finding">
         {active.isLoading ? (
           <Skel w={420} h={16} />
+        ) : active.data && active.data.count > 1 ? (
+          mobile ? <button type="button" className="mobile-run" aria-label={`Xem ${active.data.count} đợt đang gửi`} onClick={() => navigate('/gui-thong-bao', { muc: 'tu-dong', rs: 'SENDING' })}>
+            <span><span className="mobile-run__label">{num(active.data.count)} đợt đang gửi</span><span className="mobile-run__text"><b>{num(active.data.pending)}</b> chờ gửi</span></span>
+            <ArrowRight className="mobile-run__icon" aria-hidden="true" />
+          </button> : (
+            <p>
+              <b className="num">{num(active.data.count)}</b> đợt đang gửi ở {num(active.data.count)} Thuế cơ sở: đã gửi{' '}
+              <b className="num">{num(active.data.sent)}/{num(active.data.total)}</b>, còn <b className="num">{num(active.data.pending)}</b> chờ trong khung{' '}
+              <span className="nowrap">{active.data.first.window}</span>.{' '}
+              <button type="button" className="link-btn finding__link" onClick={() => navigate('/gui-thong-bao', { muc: 'tu-dong', rs: 'SENDING' })}>
+                Xem các đợt
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </p>
+          )
         ) : active.data ? (
-          mobile ? <button type="button" className="mobile-run" aria-label={`Xem đợt gửi ${active.data.id}, toàn cơ sở`} onClick={() => navigate('/gui-thong-bao', { muc: 'tu-dong', detail: `r:${active.data!.id}` })}>
-            <span><span className="mobile-run__label">Đợt gửi toàn cơ sở</span><span className="mobile-run__text">{RUN[active.data.status].label} · <b>{num(active.data.pending)}</b> chờ gửi</span></span>
+          mobile ? <button type="button" className="mobile-run" aria-label={`Xem đợt gửi ${active.data.first.id}, toàn cơ sở`} onClick={() => navigate('/gui-thong-bao', { muc: 'tu-dong', detail: `r:${active.data!.first.id}` })}>
+            <span><span className="mobile-run__label">Đợt gửi toàn cơ sở</span><span className="mobile-run__text">{RUN[active.data.first.status].label} · <b>{num(active.data.pending)}</b> chờ gửi</span></span>
             <ArrowRight className="mobile-run__icon" aria-hidden="true" />
           </button> : <>
             <p>
-              Đợt <span className="id">{active.data.id}</span> <span className="finding__scope">(toàn cơ sở)</span> {RUN[active.data.status].label.toLowerCase()}: đã gửi{' '}
+              Đợt <span className="id">{active.data.first.id}</span> <span className="finding__scope">(toàn cơ sở)</span> {RUN[active.data.first.status].label.toLowerCase()}: đã gửi{' '}
               <b className="num">
                 {num(active.data.sent)}/{num(active.data.total)}
               </b>
-              , còn <b className="num">{num(active.data.pending)}</b> chờ trong khung <span className="nowrap">{active.data.window}</span>.{' '}
-              {p.unit !== 'ALL' && 'Số đợt gồm cả NNT ngoài phạm vi đang xem; các ô số bên dưới chỉ tính phạm vi đang xem. '}
-              <button type="button" className="link-btn finding__link" onClick={() => navigate('/gui-thong-bao', { muc: 'tu-dong', detail: `r:${active.data!.id}` })}>
+              , còn <b className="num">{num(active.data.pending)}</b> chờ trong khung <span className="nowrap">{active.data.first.window}</span>.{' '}
+              {!isUnitScope(p.unit) && 'Số đợt gồm cả NNT ngoài phạm vi đang xem; các ô số bên dưới chỉ tính phạm vi đang xem. '}
+              <button type="button" className="link-btn finding__link" onClick={() => navigate('/gui-thong-bao', { muc: 'tu-dong', detail: `r:${active.data!.first.id}` })}>
                 Xem đợt gửi
                 <ArrowRight aria-hidden="true" />
               </button>
@@ -146,6 +168,7 @@ export default function StatsPage() {
       {mobile && trend}
 
       <DetailOverlay detail={p.detail} filter={f} onClose={closeDetail} />
+      </>
     </>
   );
 }

@@ -89,10 +89,10 @@ export function InvoiceTab({ scope, scopeName }: { scope: string; scopeName: str
   const opened = d?.rows.find((h) => h.id === openId) ?? null;
 
   const cols: DataColumns<UnrecordedHousehold> = [
-    { title: 'Hộ kinh doanh', key: 'h', width: 240, render: (_, h) => <Household h={h} flag={flag} /> },
+    { title: 'Hộ kinh doanh', key: 'h', width: 240, render: (_, h) => <Household h={h} /> },
     { title: 'Địa bàn', dataIndex: 'ward', width: 150 },
     ...(showOfficer ? [{ title: 'Cán bộ phụ trách', dataIndex: 'officerName' as const, width: 160 }] : []),
-    { title: 'Hóa đơn chưa ghi sổ', key: 'i', render: (_, h) => <InvoicePreview h={h} /> },
+    { title: 'Hóa đơn chưa ghi sổ', key: 'i', render: (_, h) => <InvoicePreview h={h} flag={flag} /> },
     { title: 'Tiền chưa ghi sổ', key: 't', width: 150, align: 'right', render: (_, h) => <InvoiceTotal h={h} /> },
     {
       title: <span className="sr-only">Thao tác</span>,
@@ -119,11 +119,11 @@ export function InvoiceTab({ scope, scopeName }: { scope: string; scopeName: str
         {d.rows.map((h) => (
           <article key={h.id} className="m-card m-card--link" onClick={(e) => !fromControl(e) && setOpenId(h.id)}>
             <div className="m-card__top">
-              <Household h={h} flag={flag} />
+              <Household h={h} />
               <InvoiceTotal h={h} />
             </div>
             <span className="cell-faint">{h.ward}{showOfficer && ` · ${h.officerName}`}</span>
-            <InvoicePreview h={h} />
+            <InvoicePreview h={h} flag={flag} />
             <button type="button" className="link-btn inv-open" onClick={() => setOpenId(h.id)}>Xem {h.invoices.length} hóa đơn</button>
           </article>
         ))}
@@ -152,8 +152,8 @@ export function InvoiceTab({ scope, scopeName }: { scope: string; scopeName: str
       <KpiStrip label="Kết quả đối chiếu hóa đơn với sổ doanh thu" busy={query.isPlaceholderData}>
         <Kpi label="Hộ có hóa đơn chưa ghi sổ" tone="danger" value={s ? num(s.flaggedHouseholds) : skel} note={s && `trên ${num(s.checked)} hộ có xuất hóa đơn`} />
         <Kpi label="Hóa đơn chưa ghi sổ" info="Hóa đơn bán ra trong kỳ mà không có dòng sổ doanh thu nào ghi số hóa đơn đó. Dòng sổ không ghi hóa đơn, như bán lẻ không xuất hóa đơn, không tính là sai." value={s ? num(s.unrecorded) : skel} note={s && `trên ${num(s.checkedInvoices)} hóa đơn bán ra`} />
-        <Kpi label="Tiền trên hóa đơn chưa ghi sổ" value={s ? money(s.unrecordedAmount) : skel} note="tổng tiền thanh toán ghi trên hóa đơn" />
-        <Kpi label="Hộ không xuất hóa đơn" info="Hộ không xuất hóa đơn nào trong kỳ thì không có gì để đối chiếu. Số này không có nghĩa là hộ đã ghi sổ đủ." value={s ? num(s.notIssuing) : skel} note={s && `không đối chiếu, trên ${num(s.households)} hộ`} />
+        <Kpi label="Tiền trên hóa đơn chưa ghi sổ" info="Tổng tiền thanh toán ghi trên các hóa đơn chưa ghi sổ." value={s ? money(s.unrecordedAmount) : skel} />
+        <Kpi label="Hộ không xuất hóa đơn" info="Hộ không xuất hóa đơn nào trong kỳ thì không có gì để đối chiếu. Số này không có nghĩa là hộ đã ghi sổ đủ." value={s ? num(s.notIssuing) : skel} note={s && `trên ${num(s.households)} hộ`} />
       </KpiStrip>
       <section aria-label="Danh sách hóa đơn chưa ghi sổ">
         <ListToolbar

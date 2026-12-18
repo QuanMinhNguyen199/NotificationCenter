@@ -49,6 +49,7 @@ export default function HkdPage() {
   const asked = params.get('unit');
   // Phạm vi trên URL chỉ được nhận khi nằm trong quyền, giống màn Thống kê.
   const scope = fixedScope ?? (asked && allowedScopes.includes(asked) ? asked : defaultScope);
+  const detailScopeName = scopeLabel(scope);
   const tab = TABS.some((t) => t.key === params.get('muc')) ? params.get('muc')! : TABS[0].key;
   const dim = (['ward', 'band', 'industry'] as Dimension[]).find((x) => x === params.get('chieu')) ?? 'ward';
   const set = (patch: Record<string, string>) => navigate('/quan-ly-hkd', { unit: scope === defaultScope ? undefined : scope, muc: tab === TABS[0].key ? undefined : tab, chieu: dim === 'ward' ? undefined : dim, ...patch }, true);
@@ -56,12 +57,12 @@ export default function HkdPage() {
   const content = (key: string) =>
     key === 'danh-sach' ? <ObligationsList /> : key === 'hoi-dap-ai' ? <AiQaTab scope={scope} /> : key === 'chi-tieu' ? <DailyTab scope={scope} />
       : key === 'co-cau' ? <StructureTab scope={scope} dim={dim} setDim={(v) => set({ chieu: v === 'ward' ? '' : v })} />
-        : key === 'no-thue' ? <DebtTab scope={scope} scopeName={scopeLabel(scope)} />
-          : key === 'hoa-don' ? <InvoiceTab key={scope} scope={scope} scopeName={scopeLabel(scope)} />
+        : key === 'no-thue' ? <DebtTab scope={scope} scopeName={detailScopeName} />
+          : key === 'hoa-don' ? <InvoiceTab key={scope} scope={scope} scopeName={detailScopeName} />
           : key === 'nhac-viec' ? <RemindersTab scope={scope} />
             : <SupportTab scope={scope} />;
 
-  const body = (key: string) => content(key);
+  const body = content;
 
   const scopeControl = fixedScope ? (
     <span className="scope-text"><span className="scope-text__label">Phạm vi:</span>{scopeLabel(fixedScope)}</span>
@@ -77,6 +78,7 @@ export default function HkdPage() {
         <ChoiceSelect aria-label="Nội dung quản lý HKD" value={tab} options={TABS.map((t) => ({ value: t.key, label: t.label }))} onValueChange={(muc) => set({ muc })} className="choice-select--full hkd-tab-select" />
         {body(tab)}
       </> : <ViewTabs
+        className="view-tabs--page"
         value={tab}
         onValueChange={(k) => set({ muc: k === TABS[0].key ? '' : k })}
         // Mọi tab đều lọc theo phạm vi nên phạm vi đứng cùng hàng tab, sát phải.

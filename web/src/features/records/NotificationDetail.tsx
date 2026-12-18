@@ -7,7 +7,7 @@ import { ProtoBadge } from '@/shared/components/Proto';
 import { BlockError } from '@/shared/components/Blocks';
 import { DELIVERY, SEND } from '@/shared/lib/status';
 import { GroupTags, Pill } from '@/shared/components/Status';
-import { notifications, taxpayers } from '@/shared/data/mock';
+import { notificationById, taxpayerById } from '@/shared/data/city';
 import { useCurrentUser, usePermissions } from '@/shared/demo/useDemo';
 import { dmyhm, duration, hm } from '@/shared/lib/format';
 import type { Notification } from '@/shared/data/types';
@@ -16,7 +16,7 @@ import { PushPreview } from './PushPreview';
 import { Officer, OutOfScope } from './DetailParts';
 
 function FullContent({ n }: { n: Notification }) {
-  const tp = taxpayers[n.taxpayerId];
+  const tp = taxpayerById(n.taxpayerId)!;
   if (n.groups.includes('D4')) {
     return (
       <div className="full-content">
@@ -44,7 +44,7 @@ function FullContent({ n }: { n: Notification }) {
 function RetryOne({ id, onDone }: { id: string; onDone: () => void }) {
   const qc = useQueryClient();
   const user = useCurrentUser();
-  const n = notifications.find((x) => x.id === id)!;
+  const n = notificationById(id)!;
   const reason = failReason(n);
   const m = useMutation({
     mutationFn: () => retryNotifications([id], user.name),
@@ -83,10 +83,10 @@ function RetryOne({ id, onDone }: { id: string; onDone: () => void }) {
 export function NotificationDetail({ id }: { id: string }) {
   const { canSeeTaxpayer } = usePermissions();
   const [, bump] = useState(0);
-  const n = notifications.find((x) => x.id === id);
+  const n = notificationById(id);
   if (!n) return <BlockError message="Không tìm thấy thông báo." onRetry={() => location.reload()} />;
   if (!canSeeTaxpayer(n.taxpayerId)) return <OutOfScope />;
-  const tp = taxpayers[n.taxpayerId];
+  const tp = taxpayerById(n.taxpayerId)!;
   const delivery = n.delivery;
   const push = pushText(n);
   return (

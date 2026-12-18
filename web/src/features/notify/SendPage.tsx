@@ -1,8 +1,9 @@
 import { Button } from '@/shared/ui/button';
 import { useQuery } from '@tanstack/react-query';
+import { SkelCards } from '@/shared/components/Skeletons';
 import { Plus } from 'lucide-react';
-import { channelName, fetchSends, type SendView } from './notifyApi';
-import { BlockEmpty, BlockError, Skel } from '@/shared/components/Blocks';
+import { audienceHasCount, channelName, fetchSends, type SendView } from './notifyApi';
+import { BlockEmpty, BlockError } from '@/shared/components/Blocks';
 import { StatusPill } from '@/shared/components/Status';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { dmyhm, num } from '@/shared/lib/format';
@@ -45,7 +46,7 @@ export default function SendPage() {
       {q.isError ? (
         <BlockError message="Không tải được các lần gửi." onRetry={() => q.refetch()} />
       ) : !q.data ? (
-        <Skel w="100%" h={220} />
+        <SkelCards n={3} />
       ) : q.data.length === 0 ? (
         <BlockEmpty action={canSend ? <Button variant="outline" onClick={() => navigate('/gui-thong-bao', { tao: '1' })}>Tạo lần gửi</Button> : undefined}>Chưa có lần gửi chủ động nào.</BlockEmpty>
       ) : (
@@ -60,7 +61,7 @@ export default function SendPage() {
                     <span className="tpl-row__purpose num">{dmyhm(s.createdAt)} · {num(s.total)} NNT</span>
                   ) : (
                     <span className="tpl-row__purpose">
-                      <span className="id">{s.id}</span> · {s.createdBy}, {dmyhm(s.createdAt)} · {s.audienceLabel} · <span className="num">{num(s.total)}</span> NNT · {s.channels.map(channelName).join(', ')}
+                      <span className="id">{s.id}</span> · {s.createdBy}, {dmyhm(s.createdAt)} · {s.audienceLabel}{!audienceHasCount(s.audienceLabel) && <> · <span className="num">{num(s.total)}</span> NNT</>} · {s.channels.map(channelName).join(', ')}
                     </span>
                   )}
                 </span>

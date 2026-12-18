@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { SkelCalendar } from '@/shared/components/Skeletons';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { BlockEmpty, BlockError, Panel, Skel } from '@/shared/components/Blocks';
 import { ChoiceSelect } from '@/shared/components/Controls';
@@ -8,6 +9,7 @@ import { ProtoBadge } from '@/shared/components/Proto';
 import { StatusPill } from '@/shared/components/Status';
 import { Button } from '@/shared/ui/button';
 import { INITIAL_CONFIG } from '@/shared/data/config';
+import { OWN_UNIT } from '@/shared/data/taxUnits';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { num } from '@/shared/lib/format';
 import { useBreakpoint } from '@/shared/lib/useMedia';
@@ -54,7 +56,7 @@ export function NotificationCalendar() {
   const selected = d && picked && picked.startsWith(d.ym) ? picked : mobile ? null : d?.days.find((x) => countOf(x, filter) > 0)?.date ?? null;
   const go = (delta: number) => { setYm((v) => shiftMonth(v, delta)); setPicked(null); };
 
-  const scope = scopeLabel(fixedScope ?? defaultScope);
+  const scope = scopeLabel(role === 'base' ? OWN_UNIT : fixedScope ?? defaultScope);
   const head = (
     <div className="nt-toolbar">
       <div className="nt-month" role="group" aria-label="Chọn tháng">
@@ -74,7 +76,7 @@ export function NotificationCalendar() {
 
   let body;
   if (q.isError) body = <BlockError message="Không tải được lịch thông báo." onRetry={() => q.refetch()} />;
-  else if (!d || !stats) body = <div className="nt-loading" aria-busy="true"><Skel w="60%" h={16} /><Skel w="100%" h={mobile ? 320 : 420} /></div>;
+  else if (!d || !stats) body = <div className="nt-loading" aria-busy="true"><Skel w="60%" h={16} /><SkelCalendar cell={mobile ? 48 : 76} /></div>;
   else if (d.scopeCount === 0) body = <BlockEmpty>Tài khoản này chưa được giao hộ nào, nên chưa có lịch thông báo.</BlockEmpty>;
   else {
     const typeName = filter === 'all' ? 'thông báo' : `thông báo ${TYPE[filter].label.toLowerCase()}`;

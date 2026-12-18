@@ -1,12 +1,14 @@
 import { hkdStatusLabel } from '@/shared/data/hkdStatus';
 import { ViewTabs } from '@/shared/components/Controls';
+import { SkelKv } from '@/shared/components/Skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { appRegistered, fetchTaxpayerNotifications } from '@/shared/api/mockApi';
 import { FILING_LABEL, fetchProfile } from '@/shared/api/profileApi';
 import { Pill, StatusPill } from '@/shared/components/Status';
-import { BlockError, Skel } from '@/shared/components/Blocks';
+import { BlockError } from '@/shared/components/Blocks';
 import { DELIVERY, PRIORITY, SEND } from '@/shared/lib/status';
-import { taxpayers, OBLIGATION_CUTOFF } from '@/shared/data/mock';
+import { OBLIGATION_CUTOFF } from '@/shared/data/mock';
+import { taxpayerById, unitLetter, unitOfId } from '@/shared/data/city';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { dmy, dmyhm } from '@/shared/lib/format';
 import { FEATURES } from '@/shared/lib/features';
@@ -17,7 +19,7 @@ import { unitName } from './listHelpers';
 
 export function TaxpayerDetail({ id }: { id: number }) {
   const { canSeeTaxpayer } = usePermissions();
-  const t = taxpayers[id];
+  const t = taxpayerById(id)!;
   const allowed = !!t && canSeeTaxpayer(id);
   const q = useQuery({ queryKey: ['tp-notifs', id], queryFn: () => fetchTaxpayerNotifications(id), enabled: allowed });
   const prof = useQuery({ queryKey: ['tp-profile', id], queryFn: () => fetchProfile(id), enabled: allowed });
@@ -31,7 +33,7 @@ export function TaxpayerDetail({ id }: { id: number }) {
           <dt>Trạng thái HKD</dt>
           <dd>{hkdStatusLabel(t.hkdStatus)}</dd>
           <dt>Đơn vị quản lý</dt>
-          <dd>{unitName('A')}</dd>
+          <dd>{unitName(unitLetter(unitOfId(id)))}</dd>
           <dt>Cán bộ phụ trách</dt>
           <dd><Officer taxpayerId={id} /></dd>
           <dt>Ứng dụng iHanoi</dt>
@@ -60,7 +62,7 @@ export function TaxpayerDetail({ id }: { id: number }) {
             children: prof.isError ? (
               <BlockError message="Không tải được hồ sơ của hộ." onRetry={() => prof.refetch()} />
             ) : !prof.data ? (
-              <Skel w="100%" h={80} />
+              <SkelKv rows={3} />
             ) : (
               <>
                 <p className="proto-inline chart-note">Hồ sơ đã nộp và đang làm dở</p>
@@ -88,7 +90,7 @@ export function TaxpayerDetail({ id }: { id: number }) {
             children: prof.isError ? (
               <BlockError message="Không tải được lịch sử hội thoại." onRetry={() => prof.refetch()} />
             ) : !prof.data ? (
-              <Skel w="100%" h={80} />
+              <SkelKv rows={3} />
             ) : (
               <>
                 <p className="proto-inline chart-note">Hội thoại của hộ với Geo AI trên iHanoi</p>
@@ -111,7 +113,7 @@ export function TaxpayerDetail({ id }: { id: number }) {
             key: 'nt',
             label: 'Thông báo đã nhận',
             children: q.isLoading ? (
-              <Skel w="100%" h={80} />
+              <SkelKv rows={3} />
             ) : q.data?.length ? (
               <ol className="timeline">
                 {q.data.map((n) => (

@@ -3,10 +3,10 @@
 // Hóa đơn bán ra trong kỳ mà không có dòng sổ nào trỏ tới là hóa đơn chưa ghi sổ.
 // Dòng sổ không ghi hóa đơn (bán lẻ không xuất hóa đơn) là bình thường, không tính là lỗi.
 // Hộ không xuất hóa đơn nào trong kỳ thì không có gì để đối chiếu: đếm riêng, không tính là đã khớp.
-import { orgSnapshot } from '@/shared/api/mockApi';
-import { taxpayers } from '@/shared/data/mock';
+import { findStaff, scopeSel } from '@/shared/api/mockApi';
+import { unitTaxpayers } from '@/shared/data/city';
 import { seededRandom } from '@/shared/lib/random';
-import { hkdFacts, scopeOwners } from './hkdApi';
+import { hkdFacts } from './hkdApi';
 
 /* ---------- Danh mục ---------- */
 
@@ -119,13 +119,14 @@ function householdPeriod(id: number, period: InvoicePeriod): HouseholdPeriod | n
   return { issued, noLedger, invoices };
 }
 
-// Dữ liệu một kỳ không đổi theo phạm vi hay bộ lọc: sinh một lần cho mọi hộ, các lần gọi sau chỉ lọc.
-const periodCache = new Map<InvoicePeriod, (HouseholdPeriod | null)[]>();
-function periodData(period: InvoicePeriod) {
-  let rows = periodCache.get(period);
+// Dữ liệu một kỳ của một cơ sở không đổi theo phạm vi hay bộ lọc: sinh một lần (cùng thứ tự với danh sách NNT của cơ sở), các lần gọi sau chỉ lọc.
+const periodCache = new Map<string, (HouseholdPeriod | null)[]>();
+function periodData(period: InvoicePeriod, k: number) {
+  const key = `${period}:${k}`;
+  let rows = periodCache.get(key);
   if (!rows) {
-    rows = taxpayers.map((t) => householdPeriod(t.id, period));
-    periodCache.set(period, rows);
+    rows = unitTaxpayers(k).map((t) => householdPeriod(t.id, period));
+    periodCache.set(key, rows);
   }
   return rows;
 }
@@ -135,33 +136,34 @@ function periodData(period: InvoicePeriod) {
 /** Kết quả đối chiếu trong phạm vi: số liệu tổng, số hộ mỗi nhóm và một trang danh sách hộ có hóa đơn chưa ghi sổ. */
 export async function fetchInvoiceCheck({ scope, period, q, group, page, size }: InvoiceQuery) {
   await wait();
-  const owners = scopeOwners(scope);
-  const staff = orgSnapshot();
-  const data = periodData(period);
+  const { units, owners } = scopeSel(scope);
   let households = 0;
   let checked = 0;
   let checkedInvoices = 0;
   const flagged: UnrecordedHousehold[] = [];
-  for (const t of taxpayers) {
-    const facts = hkdFacts(t.id);
-    if (owners && !owners.has(facts.officer)) continue;
-    households++;
-    const hp = data[t.id];
-    if (!hp) continue;
-    checked++;
-    checkedInvoices += hp.issued;
-    if (!hp.invoices.length) continue;
-    flagged.push({
-      id: t.id,
-      name: t.name,
-      mst: t.mst,
-      ward: facts.ward,
-      officer: facts.officer,
-      officerName: staff.find((s) => s.id === facts.officer)?.name ?? facts.officer,
-      issued: hp.issued,
-      noLedger: hp.noLedger,
-      invoices: hp.invoices,
-      total: hp.invoices.reduce((sum, i) => sum + i.amount, 0),
+  for (const k of units) {
+    const data = periodData(period, k);
+    unitTaxpayers(k).forEach((t, i) => {
+      const facts = hkdFacts(t.id);
+      if (owners && !owners.has(facts.officer)) return;
+      households++;
+      const hp = data[i];
+      if (!hp) return;
+      checked++;
+      checkedInvoices += hp.issued;
+      if (!hp.invoices.length) return;
+      flagged.push({
+        id: t.id,
+        name: t.name,
+        mst: t.mst,
+        ward: facts.ward,
+        officer: facts.officer,
+        officerName: findStaff(facts.officer)?.name ?? facts.officer,
+        issued: hp.issued,
+        noLedger: hp.noLedger,
+        invoices: hp.invoices,
+        total: hp.invoices.reduce((sum, inv) => sum + inv.amount, 0),
+      });
     });
   }
   // Hộ sót nhiều tiền nhất lên đầu: cán bộ nhắc hộ ảnh hưởng lớn trước.

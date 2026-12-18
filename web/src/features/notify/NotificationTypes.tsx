@@ -15,16 +15,13 @@ const MODES: { mode: SendMode; title: string; desc: string }[] = [
 /** Danh mục loại thông báo: điều kiện gửi, cách gửi, trạng thái trong hệ thống. */
 export function NotificationTypes() {
   return (
-    <Panel
-      id="nt-types-title"
-      title="Các loại thông báo"
-      className="nt-panel"
-    >
+    // Tên tab đã là "Loại thông báo" nên khung không lặp tiêu đề; hai nhóm cách gửi là đề mục cấp 2.
+    <Panel className="nt-panel">
       {MODES.map((m) => {
         const list = TYPES.filter((t) => t.mode === m.mode);
         return (
           <section key={m.mode} className="nt-mode" aria-labelledby={`nt-mode-${m.mode}`}>
-            <h3 id={`nt-mode-${m.mode}`} className="nt-mode__title">{m.title} <span className="nt-group__count">({list.length})</span></h3>
+            <h2 id={`nt-mode-${m.mode}`} className="nt-mode__title">{m.title} <span className="nt-group__count">({list.length})</span></h2>
             <p className="nt-mode__desc">{m.desc}</p>
             <ul className="nt-types">{list.map((t) => <TypeCard key={t.id} t={t} />)}</ul>
           </section>
@@ -39,13 +36,12 @@ function TypeCard({ t }: { t: TypeMeta }) {
   return (
     <li className="nt-type">
       <div className="nt-type__head">
-        <h4 className="nt-type__name"><i className="swatch" style={{ background: t.color }} aria-hidden="true" />{t.label}</h4>
+        <h3 className="nt-type__name"><i className="swatch" style={{ background: t.color }} aria-hidden="true" />{t.label}</h3>
         {t.live && <StatusPill tone="success">Đang chạy</StatusPill>}
       </div>
       <dl className="nt-type__facts">
         <div><dt>Khi nào gửi</dt><dd>{t.trigger}</dd></div>
-        <div><dt>Cách gửi</dt><dd>{t.mode === 'window' ? `Theo khung giờ ${INITIAL_CONFIG.sendStart}–${INITIAL_CONFIG.sendEnd}` : 'Gửi ngay theo sự kiện'}</dd></div>
-        {t.groups && <div><dt>Nhóm quy tắc</dt><dd>{t.groups}</dd></div>}
+        {/* Cách gửi đã nói một lần ở mô tả nhóm; mã nhóm quy tắc (D1a…) không hiện trên giao diện. */}
         {/* Nhịp nhắc là một dòng thông tin như các dòng khác, để các thẻ cùng cấu trúc và cao gần bằng nhau. */}
         {t.id === 'overdue' && <div><dt>Nhịp nhắc</dt><dd className="nt-type__rhythm">Giãn dần theo {SEVERITY.length} mức, từ {SEVERITY[0].every} đến {SEVERITY[SEVERITY.length - 1].every} ngày/lần <ProtoBadge note="Chia mức theo số ngày quá hạn và giãn nhịp nhắc khi quá hạn lâu, để hộ quá hạn dài không nhận tin mỗi ngày. Ngưỡng ngày cần nghiệp vụ chốt." /></dd></div>}
         {t.id === 'signature' && <div><dt>Nhịp nhắc</dt><dd className="nt-type__rhythm">Hai lần: trước hạn 30 ngày và 7 ngày <ProtoBadge note="số lần và mốc nhắc cần nghiệp vụ chốt" /></dd></div>}

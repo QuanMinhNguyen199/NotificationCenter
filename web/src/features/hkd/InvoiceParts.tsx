@@ -1,18 +1,16 @@
 // Thành phần hiển thị của tab Đối chiếu hóa đơn: ô hộ, tóm tắt hóa đơn trong dòng, tổng tiền và panel chi tiết.
-import { StatusPill } from '@/shared/components/Status';
 import { dm, dmy, vnd } from '@/shared/lib/format';
 import type { UnrecordedHousehold } from './invoiceApi';
 
 /** Số hóa đơn hiện ngay trong dòng; phần còn lại xem trong panel. */
 const PREVIEW_COUNT = 3;
 
-/** Tên hộ và MST. Đa số hộ có ghi sổ, chỉ sót vài hóa đơn: chỉ gắn nhãn hộ chưa ghi dòng sổ nào. */
-export function Household({ h, flag = true }: { h: UnrecordedHousehold; flag?: boolean }) {
+/** Tên hộ và MST. Hộ chưa ghi dòng sổ nào được nói ở cột hóa đơn (InvoicePreview), không gắn thêm nhãn ở đây. */
+export function Household({ h }: { h: UnrecordedHousehold }) {
   return (
     <span className="cell-tp">
       <span className="cell-tp__name">{h.name}</span>
       <span className="cell-tp__mst">MST {h.mst}</span>
-      {flag && h.noLedger && <span className="inv-flag"><StatusPill tone="warning">Chưa có dòng sổ nào</StatusPill></span>}
     </span>
   );
 }
@@ -28,12 +26,12 @@ export function InvoiceTotal({ h }: { h: UnrecordedHousehold }) {
 }
 
 /** Tóm tắt trong dòng: tối đa vài hóa đơn đầu; danh sách đầy đủ mở ở panel bên cạnh. */
-export function InvoicePreview({ h }: { h: UnrecordedHousehold }) {
+export function InvoicePreview({ h, flag = true }: { h: UnrecordedHousehold; flag?: boolean }) {
   const first = h.invoices[0];
   const last = h.invoices[h.invoices.length - 1];
   // Hộ chưa ghi dòng sổ nào: cả kỳ đều sót, nên tóm tắt dải số thay cho vài số đầu.
   if (h.noLedger) {
-    return <p className="inv-lines__summary">Cả {h.invoices.length} hóa đơn trong kỳ, {h.invoices.length > 1 ? `số ${first.no} đến ${last.no}` : `số ${first.no}`}</p>;
+    return <p className="inv-lines__summary">{flag ? 'Chưa có dòng sổ nào: cả' : 'Cả'} {h.invoices.length} hóa đơn trong kỳ, {h.invoices.length > 1 ? `số ${first.no} đến ${last.no}` : `số ${first.no}`}</p>;
   }
   const more = h.invoices.length - PREVIEW_COUNT;
   return (

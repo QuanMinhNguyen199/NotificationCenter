@@ -1,5 +1,6 @@
 import { ChoiceSelect, Feedback } from '@/shared/components/Controls';
 import { DataTable, type DataColumns } from '@/shared/components/DataTable';
+import { SkelKv } from '@/shared/components/Skeletons';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/shared/ui/radio-group';
@@ -269,6 +270,8 @@ function Group({ title, rows, canEdit, actorId, onEdit }: { title: string; rows:
           <span className="cell-tp__name">
             {a.name}
             {a.id === actorId && <span className="acct-me"> (bạn)</span>}
+            {/* Chỉ tài khoản tạm khóa mang nhãn; không giữ cột Trạng thái gần như trống. */}
+            {!a.active && <> <ListStatus active={a.active} /></>}
           </span>
           <span className="cell-tp__mst">{a.username}</span>
         </span>
@@ -276,7 +279,6 @@ function Group({ title, rows, canEdit, actorId, onEdit }: { title: string; rows:
     },
     { title: 'Vai trò', key: 'r', width: 170, render: (_, a) => ROLE_LABEL[a.role] },
     { title: 'NNT phụ trách', key: 't', width: 140, align: 'right', render: (_, a) => <span className="num">{a.taxpayers ? num(a.taxpayers) : '—'}</span> },
-    { title: 'Trạng thái', key: 's', width: 140, render: (_, a) => <ListStatus active={a.active} /> },
     ...(canEdit ? [{ title: <span className="sr-only">Thao tác</span>, key: 'a', width: 130, align: 'right' as const, render: (_: unknown, a: AccountRow) => edit(a) }] : []),
   ];
 
@@ -338,7 +340,7 @@ export default function AccountsPage() {
   // Sửa quyền là một trang riêng có địa chỉ (#/tai-khoan?sua=<id>), không phải hộp thoại.
   if (editId) {
     if (q.isError) return <BlockError message="Không tải được tài khoản." onRetry={() => q.refetch()} />;
-    if (!q.data) return <div className="acct-edit"><Skel w="100%" h={320} /></div>;
+    if (!q.data) return <div className="acct-edit"><SkelKv rows={7} /></div>;
     const target = q.data.find((a) => a.id === editId);
     const why = !canEditAccounts
       ? 'Tài khoản của bạn chỉ được xem, không sửa quyền.'

@@ -27,7 +27,7 @@ function scheduleSections(ctx: Ctx): Section[] {
             <TimeField k="catchupTime" ctx={ctx} />
           </div>
           <p className="field__help">
-            {runs.length ? `Lần chạy tiếp theo: ${runs.join('; ')}.` : 'Quét tự động đang tắt nên không có lượt tự chạy; các giờ trên được giữ lại.'}
+            {runs.length ? `Lần chạy tiếp theo: ${runs[0]}.` : 'Quét tự động đang tắt nên không có lượt tự chạy; các giờ trên được giữ lại.'}
           </p>
         </>
       ),
@@ -48,7 +48,7 @@ function scheduleSections(ctx: Ctx): Section[] {
     {
       key: 'hold',
       title: 'Duyệt đợt tăng bất thường',
-      desc: 'Đợt bị giữ chờ duyệt ở tab Đợt gửi.',
+      desc: 'Đợt bị giữ chờ duyệt ở tab Đợt tự động.',
       summary: v.holdAbnormal ? `Giữ khi tăng trên ${v.growthFactor} lần` : 'Không giữ',
       fields: ['holdAbnormal', 'growthFactor', 'historyRuns', 'minRuns'],
       toggle: 'holdAbnormal',

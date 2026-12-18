@@ -98,12 +98,15 @@ export default function ChannelsPage() {
                 <StatusPill tone={CHANNEL_STATUS[c.status].tone}>{CHANNEL_STATUS[c.status].label}</StatusPill>
               </header>
               <p className="ch-card__desc">{c.desc}</p>
-              <dl className="kv ch-card__caps">
-                <dt>Xác nhận đã tới máy</dt>
-                <dd>{CAP[c.receipt]}</dd>
-                <dt>Thử lại an toàn khi hết giờ chờ</dt>
-                <dd>{CAP[c.retrySafe]}</dd>
-              </dl>
+              {/* Kênh chưa kết nối chưa có khả năng nào để nói: bỏ hai dòng toàn "—". */}
+              {(c.receipt !== 'NONE' || c.retrySafe !== 'NONE') && (
+                <dl className="kv ch-card__caps">
+                  <dt>Xác nhận đã tới máy</dt>
+                  <dd>{CAP[c.receipt]}</dd>
+                  <dt>Thử lại an toàn khi hết giờ chờ</dt>
+                  <dd>{CAP[c.retrySafe]}</dd>
+                </dl>
+              )}
               {c.history[0] && (
                 <p className="chart-note">
                   {CHANNEL_STATUS[c.history[0].to].label} bởi {c.history[0].by}, {dmyhm(c.history[0].at)}

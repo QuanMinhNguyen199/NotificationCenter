@@ -1,8 +1,9 @@
 import { Button } from '@/shared/ui/button';
 import ReactECharts from '@/shared/components/Chart';
+import { SkelChart } from '@/shared/components/Skeletons';
 import { useMemo } from 'react';
 import type { Summary } from '@/shared/api/mockApi';
-import { Panel, Skel } from '@/shared/components/Blocks';
+import { Panel } from '@/shared/components/Blocks';
 import { dm, dmy, num } from '@/shared/lib/format';
 import { useBreakpoint, useReducedMotion } from '@/shared/lib/useMedia';
 import { chartMotion } from '@/shared/lib/motion';
@@ -92,7 +93,7 @@ export function TrendChart({ s, day, onPickDay, onShowList, emptyText }: { s?: S
       }
     >
       {!option ? (
-        <Skel w="100%" h={mobile ? 200 : 260} />
+        <SkelChart h={mobile ? 200 : 260} bars={7} legend={0} />
       ) : s!.total === 0 ? (
         <div className={mobile ? 'trend-empty trend-empty--compact' : 'trend-empty'}>{emptyText ?? 'Không có thông báo phát sinh trong kỳ đã chọn.'}</div>
       ) : (

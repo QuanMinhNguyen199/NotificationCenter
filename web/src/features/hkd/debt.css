@@ -1,0 +1,12 @@
+.debt-chart { min-width: 0; }
+.debt-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.debt-tab .chart-legend span { white-space: normal; }
+.debt-breakdown table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.debt-breakdown th, .debt-breakdown td { padding: 8px; border-bottom: 1px solid var(--rule); text-align: right; }
+.debt-breakdown th:first-child { text-align: left; }
+.debt-breakdown th[scope='row'] { padding-inline-start: 16px; font-weight: 500; }
+.debt-chapter { background: var(--color-bg-app); }
+@media (max-width: 767px) {
+  .debt-filters { width: 100%; }
+  .debt-filters .choice-select { flex: 1 1 120px; min-width: 0; }
+}

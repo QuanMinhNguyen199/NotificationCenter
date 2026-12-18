@@ -1,6 +1,8 @@
 import { useContext, useMemo, useSyncExternalStore } from 'react';
 import { orgSnapshot, subscribeOrg } from '@/shared/api/mockApi';
-import { TEAMS, officerOf } from '@/shared/data/org';
+import { TEAMS } from '@/shared/data/org';
+import { officerOfTaxpayer } from '@/shared/data/city';
+import { CITY_SCOPES, unitName } from '@/shared/data/taxUnits';
 import type { Role, Staff } from '@/shared/data/types';
 import { DemoCtx } from './demoContext';
 
@@ -16,7 +18,8 @@ export const ROLE_LABEL: Record<Role, string> = {
   officer: 'Cán bộ',
 };
 
-export const teamName = (id: string | null) => TEAMS.find((t) => t.id === id)?.name ?? '';
+// Tổ của cơ sở 2–25 có mã 'B.T1'…: cùng tên với tổ gốc.
+export const teamName = (id: string | null) => TEAMS.find((t) => t.id === id?.split('.').pop())?.name ?? '';
 export const initials = (name: string) => name.split(' ').slice(-2).map((w) => w[0]).join('').toUpperCase();
 
 /** Danh sách tài khoản, cập nhật khi màn Tài khoản đổi quyền. */
@@ -46,17 +49,17 @@ export function usePermissions() {
       label: teamName(team),
       items: [{ value: team, label: `Cả ${teamName(team)}` }, ...officers(team).map((s) => ({ value: s.id, label: s.name }))],
     });
-    // Phạm vi xem thống kê: lãnh đạo cơ sở cả cơ sở, lãnh đạo tổ trong tổ mình, cán bộ chỉ NNT mình phụ trách.
     const scopes: ScopeGroup[] =
       role === 'base'
-        ? [{ label: null, items: [{ value: 'ALL', label: 'Toàn cơ sở' }] }, ...TEAMS.map((t) => teamGroup(t.id))]
+        ? [{ label: null, items: CITY_SCOPES }]
         : role === 'team' && user.team
           ? [teamGroup(user.team)]
           : [{ label: null, items: [{ value: user.id, label: user.name }] }];
     const allowed = scopes.flatMap((g) => g.items.map((i) => i.value));
 
     const scopeLabel = (v: string) => {
-      if (v === 'ALL') return 'Toàn cơ sở';
+      const taxUnit = unitName(v);
+      if (taxUnit) return taxUnit;
       if (TEAMS.some((t) => t.id === v)) return teamName(v);
       const s = staff.find((x) => x.id === v);
       if (!s) return v;
@@ -66,7 +69,7 @@ export function usePermissions() {
     /** NNT có nằm trong phạm vi của tài khoản không (chặn mở chi tiết bằng cách sửa link). */
     const canSeeTaxpayer = (id: number) => {
       if (role === 'base') return true;
-      const owner = staff.find((s) => s.id === officerOf[id]);
+      const owner = staff.find((s) => s.id === officerOfTaxpayer(id));
       return role === 'team' ? !!owner && owner.team === user.team : owner?.id === user.id;
     };
 

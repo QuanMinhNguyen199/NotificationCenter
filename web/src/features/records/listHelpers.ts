@@ -1,11 +1,11 @@
 import { num } from '@/shared/lib/format';
-import { UNITS } from '@/shared/data/mock';
+import { unitName as cityUnitName } from '@/shared/data/taxUnits';
 import type { Priority, Taxpayer } from '@/shared/data/types';
 import type { StatsParams } from '@/features/stats/useStatsParams';
 
 export type SetFn = (patch: Partial<Record<keyof StatsParams, string | number | boolean | null>>) => void;
 
-export const unitName = (id: string) => UNITS.find((u) => u.id === id)?.name ?? id;
+export const unitName = (id: string) => cityUnitName(id) ?? id;
 
 export function topPriority(t: Taxpayer): Priority | null {
   const r: Priority[] = ['OVERDUE', 'DUE_SOON', 'IN_TERM'];

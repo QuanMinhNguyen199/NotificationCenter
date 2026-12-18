@@ -32,10 +32,10 @@ export const DAYS = [
 
 /* ---------- NNT ---------- */
 
-const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Ngô', 'Dương', 'Lý', 'Phan', 'Đinh', 'Trịnh'];
-const DEM = ['Văn', 'Thị', 'Minh', 'Quốc', 'Thu', 'Đức', 'Ngọc', 'Hữu', 'Thanh', 'Gia', 'Hải', 'Kim'];
-const TEN = ['An', 'Bình', 'Châu', 'Dũng', 'Giang', 'Hà', 'Hạnh', 'Hiếu', 'Hòa', 'Huyền', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Nam', 'Nga', 'Phúc', 'Quân', 'Sơn', 'Tâm', 'Thảo', 'Trang', 'Tuấn', 'Vân', 'Yến'];
-const HO_KD = ['Hộ kinh doanh Phúc Lộc', 'Hộ kinh doanh Minh Khai', 'Hộ kinh doanh Hồng Hà', 'Hộ kinh doanh Tân Mai', 'Hộ kinh doanh Kim Liên', 'Hộ kinh doanh Thành Công', 'Hộ kinh doanh Đông Xuân', 'Hộ kinh doanh Hải Yến', 'Hộ kinh doanh Ngọc Khánh', 'Hộ kinh doanh Vạn Phúc'];
+export const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Ngô', 'Dương', 'Lý', 'Phan', 'Đinh', 'Trịnh'];
+export const DEM = ['Văn', 'Thị', 'Minh', 'Quốc', 'Thu', 'Đức', 'Ngọc', 'Hữu', 'Thanh', 'Gia', 'Hải', 'Kim'];
+export const TEN = ['An', 'Bình', 'Châu', 'Dũng', 'Giang', 'Hà', 'Hạnh', 'Hiếu', 'Hòa', 'Huyền', 'Khánh', 'Lan', 'Linh', 'Long', 'Mai', 'Nam', 'Nga', 'Phúc', 'Quân', 'Sơn', 'Tâm', 'Thảo', 'Trang', 'Tuấn', 'Vân', 'Yến'];
+export const HO_KD = ['Hộ kinh doanh Phúc Lộc', 'Hộ kinh doanh Minh Khai', 'Hộ kinh doanh Hồng Hà', 'Hộ kinh doanh Tân Mai', 'Hộ kinh doanh Kim Liên', 'Hộ kinh doanh Thành Công', 'Hộ kinh doanh Đông Xuân', 'Hộ kinh doanh Hải Yến', 'Hộ kinh doanh Ngọc Khánh', 'Hộ kinh doanh Vạn Phúc'];
 
 const TAXPAYER_COUNT = 6200;
 const NAMED = ['Hộ kinh doanh An Bình', 'Nguyễn Minh Phương', 'Trần Văn Hòa', 'Phạm Thị Lan', 'Lê Quốc Hưng'];
@@ -100,7 +100,7 @@ function groupsFor(): { groups: GroupCode[]; title: string } {
   return { groups: ['D4'], title: pick(TITLES.D4) };
 }
 
-const runId = (date: string, unit = 'A') => `DG-${date.replaceAll('-', '')}-${unit}`;
+export const runId = (date: string, unit = 'A') => `DG-${date.replaceAll('-', '')}-${unit}`;
 
 // NNT: ngày 28/10 dùng 1.500 NNT (id 0–1.499), các ngày còn lại dùng id 1.500–5.799 → 5.800 NNT duy nhất.
 const lastDay = DAYS[DAYS.length - 1];
@@ -201,13 +201,19 @@ notifications.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.loca
 
 /* ---------- Đợt gửi ---------- */
 
-export const runs: SendRun[] = DAYS.map((d) => {
-  const rows = notifications.filter((n) => n.runId === runId(d.date));
+/** Đợt gửi của một Thuế cơ sở, dựng từ thông báo của cơ sở đó (dùng lại cho 24 cơ sở giả lập ở city.ts). */
+export function buildRuns(rows: Notification[], unit: string): SendRun[] {
+  const byRun = new Map<string, Notification[]>(DAYS.map((d) => [runId(d.date, unit), []]));
+  rows.forEach((n) => byRun.get(n.runId)?.push(n));
+  return DAYS.map((d) => runOf(byRun.get(runId(d.date, unit))!, d, unit));
+}
+
+function runOf(rows: Notification[], d: (typeof DAYS)[number], unit: string): SendRun {
   const isLast = d === lastDay;
   return {
-    id: runId(d.date),
+    id: runId(d.date, unit),
     date: d.date,
-    unit: 'A',
+    unit,
     window: '06:00–10:00',
     total: rows.length,
     taxpayers: new Set(rows.map((r) => r.taxpayerId)).size,
@@ -228,7 +234,9 @@ export const runs: SendRun[] = DAYS.map((d) => {
       ...(isLast ? [] : [{ at: `${d.date}T09:55`, text: 'Hoàn tất khung gửi' }]),
     ],
   };
-});
+}
+
+export const runs: SendRun[] = buildRuns(notifications, 'A');
 
 /* ---------- Kiểm tra đối chiếu với mục 5.2 ---------- */
 const count = (f: (n: Notification) => boolean) => notifications.filter(f).length;

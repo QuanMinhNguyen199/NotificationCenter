@@ -1,5 +1,6 @@
 import { OptionGroup } from '@/shared/components/Controls';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { SkelBars } from '@/shared/components/Skeletons';
 import { COMPLIANCE_LABEL, COMPLIANCE_ORDER, fetchStructure, type Compliance, type Dimension } from './hkdApi';
 import { BlockError, Panel, Skel } from '@/shared/components/Blocks';
 import ReactECharts from '@/shared/components/Chart';
@@ -10,6 +11,8 @@ import { TopRows } from '@/shared/components/TopRows';
 import { axisLabel, useChartBase } from './hkdChart';
 import { Kpi, KpiStrip } from '@/shared/components/Kpi';
 import { ProtoBadge } from '@/shared/components/Proto';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useState } from 'react';
 
 // Bốn nhóm tuân thủ là phân loại riêng (không phải mức ưu tiên), dùng sắc dịu hơn đèn giao thông để mảng màu lớn không chói.
 const COMPLIANCE_COLOR: Record<Compliance, string> = { COMPLIANT: C.complianceOk, MISSING_FILE: C.complianceMissingFile, IN_DEBT: C.complianceInDebt, BOTH: C.complianceBoth };
@@ -24,9 +27,22 @@ const DIM_SHORT: Record<Dimension, string> = { ward: 'Địa bàn', band: 'Doanh
 export function StructureTab({ scope, dim, setDim }: { scope: string; dim: Dimension; setDim: (d: Dimension) => void }) {
   const base = useChartBase();
   const mobile = useBreakpoint() === 'mobile';
+  const [showTable, setShowTable] = useState(false);
   const q = useQuery({ queryKey: ['hkd-structure', scope, dim], queryFn: () => fetchStructure(scope, dim), placeholderData: keepPreviousData });
   if (q.isError) return <BlockError message="Không tải được cơ cấu HKD." onRetry={() => q.refetch()} />;
   const d = q.data;
+  // Xem nhiều cơ sở: chiều địa bàn chia theo Thuế cơ sở.
+  const dimLabel = d?.byUnit ? 'Thuế cơ sở' : DIM_LABEL[dim];
+  const table = (x: NonNullable<typeof d>) => (
+    <table className="mini-table mini-table--spaced">
+      <thead><tr><th scope="col">{dimLabel}</th><th scope="col">Tổng HKD</th>{COMPLIANCE_ORDER.map((c) => <th scope="col" key={c}>{COMPLIANCE_LABEL[c]}</th>)}</tr></thead>
+      <tbody>
+        {x.rows.map((r) => (
+          <tr key={r.key}><th scope="row">{r.key}</th><td>{num(r.total)}</td>{COMPLIANCE_ORDER.map((c) => <td key={c}>{num(r.counts[c])}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  );
   return (
     <div className={`hkd-tab${q.isPlaceholderData ? ' is-stale' : ''}`} aria-busy={q.isPlaceholderData}>
       <KpiStrip label="Chỉ số tuân thủ">
@@ -39,15 +55,15 @@ export function StructureTab({ scope, dim, setDim }: { scope: string; dim: Dimen
         ))}
       </KpiStrip>
       <Panel
-        title={<span className="title-with-tip">Tình trạng tuân thủ theo {DIM_LABEL[dim].toLowerCase()}<ProtoBadge note="Cách chia 4 nhóm tuân thủ, các khoảng doanh thu và danh mục loại hình kinh doanh do nhóm thiết kế đề xuất. Không dùng làm kết luận tuân thủ thực tế." /></span>}
+        title={<span className="title-with-tip">Tình trạng tuân thủ theo {d?.byUnit ? 'Thuế cơ sở' : DIM_LABEL[dim].toLowerCase()}<ProtoBadge note="Cách chia 4 nhóm tuân thủ, các khoảng doanh thu và danh mục loại hình kinh doanh do nhóm thiết kế đề xuất. Không dùng làm kết luận tuân thủ thực tế." /></span>}
         className="dashboard-card--static hkd-table"
         extra={<OptionGroup aria-label="Chiều cơ cấu" value={dim} onValueChange={(v) => setDim(v as Dimension)} options={(Object.keys(DIM_LABEL) as Dimension[]).map((k) => ({ value: k, label: DIM_SHORT[k] }))} />}
       >
-        {!d ? <Skel w="100%" h={260} /> : (
+        {!d ? <SkelBars rows={5} rowHeight={46} label={120} /> : (
           <>
             <ReactECharts
               aria-hidden="true"
-              style={{ height: Math.max(200, d.rows.length * 46 + 40) }}
+              style={{ height: Math.max(200, d.rows.length * (d.rows.length > 10 ? 30 : 46) + 40) }}
               opts={{ renderer: 'svg' }}
               option={{
                 ...base,
@@ -69,14 +85,15 @@ export function StructureTab({ scope, dim, setDim }: { scope: string; dim: Dimen
             <div className="chart-legend" aria-hidden="true">
               {COMPLIANCE_ORDER.map((c) => <span key={c}><i className="swatch" style={{ background: COMPLIANCE_COLOR[c] }} /> {COMPLIANCE_LABEL[c]}</span>)}
             </div>
-            <TopRows total={d.rows.length} noun="dòng"><table className="mini-table mini-table--spaced">
-              <thead><tr><th scope="col">{DIM_LABEL[dim]}</th><th scope="col">Tổng HKD</th>{COMPLIANCE_ORDER.map((c) => <th scope="col" key={c}>{COMPLIANCE_LABEL[c]}</th>)}</tr></thead>
-              <tbody>
-                {d.rows.map((r) => (
-                  <tr key={r.key}><th scope="row">{r.key}</th><td>{num(r.total)}</td>{COMPLIANCE_ORDER.map((c) => <td key={c}>{num(r.counts[c])}</td>)}</tr>
-                ))}
-              </tbody>
-            </table></TopRows>
+            {/* Biểu đồ đã ghi số từng nhóm: bảng mở tại chỗ khi cần (cùng cách với So sánh 25 Thuế cơ sở).
+                Khi đóng, bảng vẫn còn cho trình đọc màn hình vì biểu đồ ẩn với công nghệ hỗ trợ. */}
+            <button type="button" className="top-rows__toggle" aria-expanded={showTable} aria-controls="hkd-structure-table" onClick={() => setShowTable((v) => !v)}>
+              {showTable ? <>Ẩn bảng số liệu <ChevronUp aria-hidden="true" /></> : <>Xem dạng bảng <ChevronDown aria-hidden="true" /></>}
+            </button>
+            {/* Khi đóng chỉ còn bảng trơn cho trình đọc màn hình, không có nút "Xem tất cả" bị ẩn mà vẫn nhận focus. */}
+            <div id="hkd-structure-table" className={showTable ? 'hkd-structure__table' : 'sr-only'}>
+              {showTable ? <TopRows total={d.rows.length} noun="dòng">{table(d)}</TopRows> : table(d)}
+            </div>
           </>
         )}
       </Panel>

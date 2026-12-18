@@ -4,9 +4,13 @@ import { PRIORITY } from '@/shared/lib/status';
 // 6.200 HKD đầu lấy từ danh sách NNT còn nghĩa vụ (mock.ts); thêm 3.600 HKD đã tuân thủ đầy đủ để có tổng thể.
 import { POLICY_THRESHOLDS } from '@/shared/data/config';
 import { PERIOD, taxpayers } from '@/shared/data/mock';
-import { officerOf, TEAMS } from '@/shared/data/org';
+import { officerOf } from '@/shared/data/org';
 import type { Priority } from '@/shared/data/types';
-import { fetchConfig, orgSnapshot } from '@/shared/api/mockApi';
+import { fetchConfig, findStaff, scopeSel, staffOfUnit, teamsOfUnit, type ScopeSel } from '@/shared/api/mockApi';
+import {
+  ALL_UNIT_INDEXES, BASE_HKD, HKD_EXTRA, SHAPES, UNIT_COUNT, baseOfId, hash01, localId, unitLabel, unitLetter,
+  unitMembers, unitOfId, unitOfLocal,
+} from '@/shared/data/city';
 import { seededRandom } from '@/shared/lib/random';
 
 const wait = (ms = 420) => new Promise((r) => setTimeout(r, ms));
@@ -50,7 +54,7 @@ interface Hkd {
 }
 
 const OFFICERS = ['binh', 'mai', 'hung', 'hanh', 'long', 'trang', 'nam', 'oanh'];
-const EXTRA = 3600;
+const EXTRA = HKD_EXTRA;
 
 const hkds: Hkd[] = Array.from({ length: taxpayers.length + EXTRA }, (_, id) => {
   const t = taxpayers[id];
@@ -79,31 +83,71 @@ const hkds: Hkd[] = Array.from({ length: taxpayers.length + EXTRA }, (_, id) => 
   };
 });
 
-/** Địa bàn và doanh thu năm của một NNT (id theo danh sách NNT), cho các mock khác dùng chung. */
-export const hkdFacts = (id: number) => ({ ward: hkds[id].ward, revenue: hkds[id].revenue, officer: hkds[id].officer });
+/* ---------- 25 Thuế cơ sở ---------- */
+
+/** Địa bàn: cơ sở 1 dùng 5 phường minh họa; cơ sở 2–25 dùng nhãn chung để không gán tên phường thật cho cơ sở giả lập. */
+export const wardsOf = (k: number): readonly string[] => (k === 0 ? WARDS : WARDS.map((_, i) => `Địa bàn ${i + 1}`));
+
+// HKD của cơ sở 2–25: bản sao của hộ gốc (city.ts), đổi cán bộ phụ trách, địa bàn và việc dùng ứng dụng theo cơ sở.
+const hkdCache = new Map<number, Hkd[]>([[0, hkds]]);
+const hkdById = new Map<number, Hkd>();
+function unitHkds(k: number): Hkd[] {
+  let list = hkdCache.get(k);
+  if (!list) {
+    const wards = wardsOf(k);
+    list = unitMembers(k).map((id) => {
+      const h = hkds[baseOfId(id)];
+      const clone: Hkd = { ...h, id, officer: localId(k, h.officer), ward: wards[WARDS.indexOf(h.ward as (typeof WARDS)[number])], app: hash01(k, id, 2) < SHAPES[k].app };
+      hkdById.set(id, clone);
+      return clone;
+    });
+    hkdCache.set(k, list);
+  }
+  return list;
+}
+const hkdOf = (id: number) => (id < BASE_HKD ? hkds[id] : (unitHkds(unitOfId(id)), hkdById.get(id)!));
+
+/** Địa bàn và doanh thu năm của một hộ (mã toàn thành phố), cho các mock khác dùng chung. */
+export const hkdFacts = (id: number) => {
+  const h = hkdOf(id);
+  return { ward: h.ward, revenue: h.revenue, officer: h.officer };
+};
 
 export const complianceOf =(h: Pick<Hkd, 'fileMissing' | 'payMissing'>): Compliance =>
   h.fileMissing && h.payMissing ? 'BOTH' : h.fileMissing ? 'MISSING_FILE' : h.payMissing ? 'IN_DEBT' : 'COMPLIANT';
 
-/* ---------- Phạm vi: cơ sở / tổ / cán bộ, giống màn Thống kê ---------- */
+/* ---------- Phạm vi: toàn thành phố / cơ sở / tổ / cán bộ, giống màn Thống kê ---------- */
 
-/** Cán bộ thuộc phạm vi (cơ sở / tổ / cán bộ); null nghĩa là toàn cơ sở. */
-export function scopeOwners(scope: string): Set<string> | null {
-  if (scope === 'ALL') return null;
-  if (TEAMS.some((t) => t.id === scope)) return new Set(orgSnapshot().filter((s) => s.team === scope).map((s) => s.id));
-  return new Set([scope]);
+let cityHkds: Hkd[] | null = null;
+function hkdsIn(sel: ScopeSel): Hkd[] {
+  const list = sel.units.length === 1 ? unitHkds(sel.units[0])
+    : sel.units.length === UNIT_COUNT ? (cityHkds ??= ALL_UNIT_INDEXES.flatMap(unitHkds))
+      : sel.units.flatMap(unitHkds);
+  const owners = sel.owners;
+  return owners ? list.filter((h) => owners.has(h.officer)) : list;
 }
-const inScope = (scope: string) => {
-  const o = scopeOwners(scope);
-  return o ? hkds.filter((h) => o.has(h.officer)) : hkds;
-};
-/** Đơn vị so sánh theo phạm vi: toàn cơ sở thì so các tổ, một tổ thì so các cán bộ. */
+const inScope = (scope: string) => hkdsIn(scopeSel(scope));
+/** Số HKD trong phạm vi. */
+export const hkdCount = (scope: string) => inScope(scope).length;
+/** Phạm vi gồm nhiều cơ sở: so sánh và chia địa bàn theo Thuế cơ sở thay cho phường. */
+const isCity = (scope: string) => scopeSel(scope).units.length > 1;
+/** Nhóm "địa bàn" của một hộ: phường trong một cơ sở, hoặc chính Thuế cơ sở khi xem nhiều cơ sở. */
+const areaKeys = (scope: string) => (isCity(scope) ? scopeSel(scope).units.map(unitLabel) : [...wardsOf(scopeSel(scope).units[0])]);
+const areaOf = (city: boolean, ward: string, id: number) => (city ? unitLabel(unitOfId(id)) : ward);
+
+/** Đơn vị so sánh theo phạm vi: nhiều cơ sở thì so các cơ sở, một cơ sở thì so các tổ, một tổ thì so các cán bộ. */
 function units(scope: string): { id: string; name: string; officers: Set<string> }[] {
-  const staff = orgSnapshot();
-  if (scope === 'ALL') return TEAMS.map((t) => ({ id: t.id, name: t.name, officers: new Set(staff.filter((s) => s.team === t.id).map((s) => s.id)) }));
-  const o = scopeOwners(scope)!;
-  return staff.filter((s) => o.has(s.id) && s.role === 'officer').map((s) => ({ id: s.id, name: s.name, officers: new Set([s.id]) }));
+  const sel = scopeSel(scope);
+  if (sel.units.length > 1) return sel.units.map((k) => ({ id: unitLetter(k), name: unitLabel(k), officers: new Set(staffOfUnit(k).map((s) => s.id)) }));
+  const k = sel.units[0];
+  const staff = staffOfUnit(k);
+  const owners = sel.owners;
+  if (!owners) return teamsOfUnit(k).map((t) => ({ id: t.id, name: t.name, officers: new Set(staff.filter((s) => s.team === t.id).map((s) => s.id)) }));
+  return staff.filter((s) => owners.has(s.id) && s.role === 'officer').map((s) => ({ id: s.id, name: s.name, officers: new Set([s.id]) }));
 }
+
+/** Tỷ lệ xử lý thành công đặc trưng của cơ sở so với cơ sở 1. */
+const okFactor = (k: number) => (k === 0 ? 1 : SHAPES[k].ok / SHAPES[0].ok);
 
 const TODAY = PERIOD.to; // 28/10/2026, khớp mốc của dữ liệu thông báo.
 const dayList = (n: number) =>
@@ -124,9 +168,15 @@ export interface StructureRow {
 
 export async function fetchStructure(scope: string, dim: Dimension) {
   await wait();
+  return structureStats(scope, dim);
+}
+
+/** Cơ cấu tuân thủ (đồng bộ, dùng chung cho So sánh 25 Thuế cơ sở). Xem nhiều cơ sở thì chiều địa bàn chia theo cơ sở. */
+export function structureStats(scope: string, dim: Dimension) {
   const rows = inScope(scope);
-  const keys: string[] = dim === 'ward' ? [...WARDS] : dim === 'industry' ? [...INDUSTRIES] : [...REVENUE_BANDS];
-  const keyOf = (h: Hkd) => (dim === 'ward' ? h.ward : dim === 'industry' ? h.industry : REVENUE_BANDS[h.band]);
+  const city = isCity(scope);
+  const keys: string[] = dim === 'ward' ? areaKeys(scope) : dim === 'industry' ? [...INDUSTRIES] : [...REVENUE_BANDS];
+  const keyOf = (h: Hkd) => (dim === 'ward' ? areaOf(city, h.ward, h.id) : dim === 'industry' ? h.industry : REVENUE_BANDS[h.band]);
   const empty = () => ({ COMPLIANT: 0, MISSING_FILE: 0, IN_DEBT: 0, BOTH: 0 });
   const by = new Map(keys.map((k) => [k, { key: k, total: 0, counts: empty() } as StructureRow]));
   const all = empty();
@@ -137,13 +187,34 @@ export async function fetchStructure(scope: string, dim: Dimension) {
     r.counts[c]++;
     all[c]++;
   });
-  return { total: rows.length, counts: all, rows: [...by.values()] };
+  return { total: rows.length, counts: all, rows: [...by.values()], byUnit: city && dim === 'ward' };
 }
 
 /* ---------- 2. Nợ thuế ---------- */
 
 const MONTHS = ['11/2025', '12/2025', '01/2026', '02/2026', '03/2026', '04/2026', '05/2026', '06/2026', '07/2026', '08/2026', '09/2026', '10/2026'];
 const debtShape = MONTHS.map((_, i) => 0.82 + 0.1 * Math.sin(i / 1.7) + i * 0.012 + (rand() - 0.5) * 0.04);
+
+// Mã mẫu và tỷ trọng minh họa. Thay bằng chi tiết số dư từ API khi có dữ liệu nghiệp vụ.
+const demoDebtGroups = [
+  { chapter: 'A', items: [{ code: 'A1', end: 40 }, { code: 'A2', end: 65 }] },
+  { chapter: 'B', items: [{ code: 'B1', end: 85 }, { code: 'B2', end: 100 }] },
+];
+
+function debtBreakdown(amount: number, overdue: number) {
+  let start = 0;
+  return demoDebtGroups.map(({ chapter, items }) => ({
+    chapter,
+    items: items.map(({ code, end }) => {
+      // Phân bổ riêng hai phần để dòng quá hạn luôn nằm trong tổng nợ.
+      const share = (value: number) => Math.round(value * end / 100) - Math.round(value * start / 100);
+      const late = share(overdue);
+      const balance = share(amount - overdue) + late;
+      start = end;
+      return { code, amount: balance, overdue: late };
+    }).filter((item) => item.amount > 0),
+  })).filter((group) => group.items.length > 0);
+}
 
 export async function fetchDebt(scope: string) {
   await wait();
@@ -153,13 +224,20 @@ export async function fetchDebt(scope: string) {
   const overdue = inDebt.reduce((s, h) => s + h.debtOverdue, 0);
   const last = debtShape[debtShape.length - 1];
   // Tháng hiện tại khớp số đang có; các tháng trước nội suy theo hình dạng minh họa.
-  const trend = MONTHS.map((m, i) => ({ month: m, amount: Math.round((total * debtShape[i]) / last / 1e6) * 1e6, hkd: Math.round((inDebt.length * (0.9 + 0.1 * debtShape[i])) / (0.9 + 0.1 * last)) }));
+  const trend = MONTHS.map((month, i) => {
+    const ratio = debtShape[i] / last;
+    const amount = Math.round(total * ratio / 1e6) * 1e6;
+    const late = Math.min(amount, Math.round(overdue * ratio));
+    const hkd = Math.round((inDebt.length * (0.9 + 0.1 * debtShape[i])) / (0.9 + 0.1 * last));
+    return { month, amount, overdue: late, hkd, breakdown: debtBreakdown(amount, late) };
+  });
   const byUnit = units(scope).map((u) => {
     const r = inDebt.filter((h) => u.officers.has(h.officer));
     return { name: u.name, hkd: r.length, amount: r.reduce((s, h) => s + h.debt, 0), overdue: r.reduce((s, h) => s + h.debtOverdue, 0) };
   });
-  const byWard = WARDS.map((w) => {
-    const r = inDebt.filter((h) => h.ward === w);
+  const city = isCity(scope);
+  const byWard = areaKeys(scope).map((w) => {
+    const r = inDebt.filter((h) => areaOf(city, h.ward, h.id) === w);
     return { name: w, hkd: r.length, amount: r.reduce((s, h) => s + h.debt, 0), overdue: r.reduce((s, h) => s + h.debtOverdue, 0) };
   });
   return { hkd: inDebt.length, total, overdue, avg: inDebt.length ? total / inDebt.length : 0, trend, byUnit, byWard };
@@ -199,10 +277,48 @@ const requests = Array.from({ length: 1450 }, (_, i) => {
   };
 });
 
+// Yêu cầu hỗ trợ của cơ sở 2–25: bản sao theo quy mô cơ sở, thời gian xử lý theo thời gian phản hồi đặc trưng của cơ sở.
+type SupportRequest = (typeof requests)[number];
+const doneHours = requests.filter((r) => r.hours !== null);
+const BASE_REQUEST_HOURS = doneHours.reduce((s, r) => s + (r.hours ?? 0), 0) / doneHours.length;
+const requestCache = new Map<number, SupportRequest[]>([[0, requests]]);
+function unitRequests(k: number): SupportRequest[] {
+  let list = requestCache.get(k);
+  if (!list) {
+    const L = unitLetter(k);
+    const wards = wardsOf(k);
+    const size = SHAPES[k].size;
+    const factor = SHAPES[k].hours / BASE_REQUEST_HOURS;
+    list = [];
+    requests.forEach((r, i) => {
+      const copies = Math.floor(size) + (hash01(k, i, 3) < size - Math.floor(size) ? 1 : 0);
+      for (let c = 0; c < copies; c++) {
+        list!.push({
+          ...r,
+          id: `${r.id}-${L}${c + 1}`,
+          officer: localId(k, r.officer),
+          ward: wards[WARDS.indexOf(r.ward as (typeof WARDS)[number])],
+          hours: r.hours === null ? null : Math.max(1, Math.round(r.hours * factor)),
+        });
+      }
+    });
+    requestCache.set(k, list);
+  }
+  return list;
+}
+
 export async function fetchSupport(scope: string) {
   await wait();
-  const o = scopeOwners(scope);
-  const rows = o ? requests.filter((r) => o.has(r.officer)) : requests;
+  return supportStats(scope);
+}
+
+/** Hỗ trợ HKD (đồng bộ, dùng chung cho So sánh 25 Thuế cơ sở). */
+export function supportStats(scope: string) {
+  const sel = scopeSel(scope);
+  const all = sel.units.flatMap(unitRequests);
+  const owners = sel.owners;
+  const rows = owners ? all.filter((r) => owners.has(r.officer)) : all;
+  const city = sel.units.length > 1;
   const count = (st: RequestStatus) => rows.filter((r) => r.status === st).length;
   const done = rows.filter((r) => r.hours !== null);
   const summarize = (list: typeof rows) => ({
@@ -210,11 +326,13 @@ export async function fetchSupport(scope: string) {
     status: Object.fromEntries((Object.keys(REQUEST_STATUS_LABEL) as RequestStatus[]).map((s) => [s, list.filter((r) => r.status === s).length])) as Record<RequestStatus, number>,
     avgHours: list.filter((r) => r.hours !== null).length ? list.reduce((s, r) => s + (r.hours ?? 0), 0) / list.filter((r) => r.hours !== null).length : null,
   });
-  const staff = orgSnapshot();
-  const officers = [...new Set(rows.map((r) => r.officer))].map((id) => ({ name: staff.find((s) => s.id === id)?.name ?? id, ...summarize(rows.filter((r) => r.officer === id)) })).sort((a, b) => b.total - a.total);
-  const wards = WARDS.map((w) => ({ name: w, ...summarize(rows.filter((r) => r.ward === w)) }));
+  const officers = [...new Set(rows.map((r) => r.officer))].map((id) => ({ name: findStaff(id)?.name ?? id, ...summarize(rows.filter((r) => r.officer === id)) })).sort((a, b) => b.total - a.total);
+  const wards = (city ? sel.units.map(unitLabel) : [...wardsOf(sel.units[0])]).map((w) => ({
+    name: w,
+    ...summarize(rows.filter((r) => (city ? unitLabel(unitOfLocal(r.officer)) : r.ward) === w)),
+  }));
   const types = REQUEST_TYPES.map((t) => ({ name: t, total: rows.filter((r) => r.type === t).length }));
-  const waiting = rows.filter((r) => r.status === 'NEED_MORE').slice(0, 8).map((r) => ({ ...r, officerName: staff.find((s) => s.id === r.officer)?.name ?? r.officer }));
+  const waiting = rows.filter((r) => r.status === 'NEED_MORE').slice(0, 8).map((r) => ({ ...r, officerName: findStaff(r.officer)?.name ?? r.officer }));
   return {
     total: rows.length,
     resolved: count('RESOLVED'),
@@ -241,13 +359,33 @@ const declShape = days30.map((d, i) => {
 
 export async function fetchDaily(scope: string) {
   await wait();
+  return dailyStats(scope);
+}
+
+/** Chỉ tiêu hằng ngày (đồng bộ, dùng chung cho So sánh 25 Thuế cơ sở và Hiệu quả cán bộ). */
+export function dailyStats(scope: string) {
   const rows = inScope(scope);
-  const share = rows.length / hkds.length;
+  // Mỗi cơ sở tiếp nhận theo quy mô hộ của mình và xử lý theo tỷ lệ thành công đặc trưng; nhiều cơ sở thì cộng lại.
+  const perUnit = new Map<number, number>();
+  rows.forEach((h) => {
+    const k = unitOfId(h.id);
+    perUnit.set(k, (perUnit.get(k) ?? 0) + 1);
+  });
   const series = declShape.map((s) => {
-    const received = Math.round(s.received * share);
-    const accepted = Math.round(received * s.ok);
-    const mustPay = Math.round(accepted * 0.72);
-    return { date: s.d, received, accepted, mustPay, paid: Math.round(mustPay * s.paid) };
+    let received = 0;
+    let accepted = 0;
+    let mustPay = 0;
+    let paid = 0;
+    perUnit.forEach((n, k) => {
+      const r = Math.round((s.received * n) / BASE_HKD);
+      const a = Math.round(r * Math.min(0.995, s.ok * okFactor(k)));
+      const m = Math.round(a * 0.72);
+      received += r;
+      accepted += a;
+      mustPay += m;
+      paid += Math.round(m * s.paid);
+    });
+    return { date: s.d, received, accepted, mustPay, paid };
   });
   const sum = (k: 'received' | 'accepted' | 'mustPay' | 'paid') => series.reduce((a, s) => a + s[k], 0);
   const appMissing = rows.filter((h) => h.app && h.fileMissing > 0).length;

@@ -1,12 +1,13 @@
 import { Feedback, TextareaField, DialogFrame } from '@/shared/components/Controls';
 import { Button } from '@/shared/ui/button';
+import { SkelKv } from '@/shared/components/Skeletons';
 import { toast } from 'sonner';
 import { ChevronDown } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/shared/ui/dropdown-menu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError, RUN_ACTIONS, actOnRun, fetchRun, type RunAction } from '@/shared/api/mockApi';
-import { BlockError, Skel } from '@/shared/components/Blocks';
+import { BlockError } from '@/shared/components/Blocks';
 import { RUN } from '@/shared/lib/status';
 import { Pill } from '@/shared/components/Status';
 import { useCurrentUser, usePermissions } from '@/shared/demo/useDemo';
@@ -16,6 +17,7 @@ import { useHideNavWhile } from '@/shared/lib/overlay';
 import type { SendRun } from '@/shared/data/types';
 import { RunProgress } from './RunsPane';
 import { unitName } from './listHelpers';
+import { OWN_UNIT } from '@/shared/data/taxUnits';
 
 /* ---------- Chi tiết và điều khiển đợt ---------- */
 
@@ -132,9 +134,10 @@ export function RunDetail({ id }: { id: string }) {
   const [action, setAction] = useState<RunAction | null>(null);
 
   if (q.isError) return <BlockError message="Không tải được chi tiết đợt gửi." onRetry={() => q.refetch()} />;
-  if (!q.data) return <Skel w="100%" h={240} />;
+  if (!q.data) return <SkelKv rows={7} />;
   const r = q.data;
-  const actions = canOperateRuns ? RUN_ACTIONS[r.status] : [];
+  // Lãnh đạo cơ sở chỉ duyệt, dừng, hủy đợt của cơ sở mình; đợt của cơ sở khác chỉ xem.
+  const actions = canOperateRuns && r.unit === OWN_UNIT ? RUN_ACTIONS[r.status] : [];
   const primary = actions.filter((a) => a !== 'cancel');
 
   return (

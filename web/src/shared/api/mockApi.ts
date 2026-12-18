@@ -1,9 +1,14 @@
 import type { HkdStatusCode } from '@/shared/data/hkdStatus';
 // Mock API trong bộ nhớ: mô phỏng độ trễ, phân trang phía server, lỗi và xung đột. Thay bằng API quản trị thật khi backend sẵn sàng.
-import { DAYS, OBLIGATION_CUTOFF, UPDATED_AT, UNITS, notifications, runs, taxpayers } from '@/shared/data/mock';
+import { DAYS, OBLIGATION_CUTOFF, UPDATED_AT, UNITS, runs } from '@/shared/data/mock';
 import { STAFF, TEAMS, officerOf } from '@/shared/data/org';
+import { ALL_UNITS } from '@/shared/data/taxUnits';
+import {
+  ALL_UNIT_INDEXES, UNIT_COUNT, cityNotifications, cloneOrg, notificationById, officerOfTaxpayer, taxpayerById,
+  unitIndex, unitNotifications, unitOfId, unitOfLocal, unitOfRun, unitRunsSeed, unitTaxpayers,
+} from '@/shared/data/city';
 import { INITIAL_HISTORY, diffConfig, formatValue, type ConfigValues, type ConfigVersion } from '@/shared/data/config';
-import type { DeliveryStatus, GroupCode, Notification, Priority, Role, RunStatus, SendRun, SendStatus, Staff, Taxpayer } from '@/shared/data/types';
+import type { DeliveryStatus, GroupCode, Notification, Priority, Role, RunStatus, SendRun, SendStatus, Staff, Taxpayer, Team } from '@/shared/data/types';
 
 // Độ trễ mô phỏng mạng để giao diện luôn đi qua trạng thái tải (skeleton).
 const wait = (ms = 650) => new Promise((r) => setTimeout(r, ms));
@@ -17,7 +22,7 @@ export class ApiError extends Error {
 }
 
 export interface StatsFilter {
-  /** Phạm vi xem: 'ALL' (toàn cơ sở), mã tổ ('T1') hoặc mã cán bộ ('binh'). */
+  /** Phạm vi xem: 'ALL' (25 Thuế cơ sở), mã cơ sở ('A'–'Y'), mã tổ ('T1', 'B.T1') hoặc mã cán bộ ('binh', 'B.binh'). */
   unit: string;
   from: string;
   to: string;
@@ -33,23 +38,53 @@ const orgSubs = new Set<() => void>();
 export const orgSnapshot = () => staffStore;
 export const subscribeOrg = (cb: () => void) => (orgSubs.add(cb), () => void orgSubs.delete(cb));
 
-/** NNT trong phạm vi; null nghĩa là toàn cơ sở. */
-function scopeIds(scope: string): Set<number> | null {
-  if (scope === 'ALL') return null;
-  const team = TEAMS.some((t) => t.id === scope);
-  const owners = new Set(team ? staffStore.filter((s) => s.team === scope).map((s) => s.id) : [scope]);
-  const ids = new Set<number>();
-  officerOf.forEach((o, id) => owners.has(o) && ids.add(id));
-  return ids;
+/** Cán bộ của một Thuế cơ sở: cơ sở 1 đọc kho tài khoản (sửa được), cơ sở 2–25 là cơ cấu giả lập. */
+export const staffOfUnit = (k: number): Staff[] => (k === 0 ? staffStore : cloneOrg(k).staff);
+export const teamsOfUnit = (k: number): Team[] => (k === 0 ? TEAMS : cloneOrg(k).teams);
+/** Tìm cán bộ ở mọi cơ sở, ví dụ tên người phụ trách trong danh sách toàn thành phố. */
+export const findStaff = (id?: string) => (id ? staffOfUnit(unitOfLocal(id)).find((s) => s.id === id) : undefined);
+
+/** Phạm vi xem đã giải mã: các cơ sở cần đọc và, khi hẹp hơn một cơ sở, các cán bộ phụ trách. */
+export interface ScopeSel {
+  units: number[];
+  owners: Set<string> | null;
 }
 
+export function scopeSel(scope: string): ScopeSel {
+  if (scope === ALL_UNITS) return { units: ALL_UNIT_INDEXES, owners: null };
+  if (scope.length === 1 && unitIndex(scope) >= 0) return { units: [unitIndex(scope)], owners: null };
+  const k = Math.max(0, unitOfLocal(scope));
+  const team = teamsOfUnit(k).some((t) => t.id === scope);
+  return { units: [k], owners: new Set(team ? staffOfUnit(k).filter((s) => s.team === scope).map((s) => s.id) : [scope]) };
+}
+
+let cityTps: Taxpayer[] | null = null;
+/** NNT còn nghĩa vụ trong phạm vi. */
+export function taxpayersIn(sel: ScopeSel): Taxpayer[] {
+  const list = sel.units.length === 1 ? unitTaxpayers(sel.units[0])
+    : sel.units.length === UNIT_COUNT ? (cityTps ??= ALL_UNIT_INDEXES.flatMap(unitTaxpayers))
+      : sel.units.flatMap(unitTaxpayers);
+  const owners = sel.owners;
+  return owners ? list.filter((t) => owners.has(officerOfTaxpayer(t.id) ?? '')) : list;
+}
+
+function notificationsIn(sel: ScopeSel): Notification[] {
+  const list = sel.units.length === 1 ? unitNotifications(sel.units[0])
+    : sel.units.length === UNIT_COUNT ? cityNotifications()
+      : sel.units.flatMap(unitNotifications);
+  const owners = sel.owners;
+  return owners ? list.filter((n) => owners.has(officerOfTaxpayer(n.taxpayerId) ?? '')) : list;
+}
+
+const tpOf = (id: number) => taxpayerById(id)!;
+
 function filterNotifications(f: StatsFilter, day?: string | null) {
-  const ids = scopeIds(f.unit);
-  return notifications.filter((n) => {
-    if (ids && !ids.has(n.taxpayerId)) return false;
-    const d = n.createdAt.slice(0, 10);
-    if (d < f.from || d > f.to) return false;
-    if (day && d !== day) return false;
+  // So chuỗi thời điểm trực tiếp (không cắt chuỗi) vì toàn thành phố có khoảng 270.000 thông báo.
+  if (day && (day < f.from || day > f.to)) return [];
+  const from = day ?? f.from;
+  const to = `${day ?? f.to}T99`;
+  return notificationsIn(scopeSel(f.unit)).filter((n) => {
+    if (n.createdAt < from || n.createdAt > to) return false;
     if (f.group === 'D1' ? !n.groups.some((g) => g === 'D1a' || g === 'D1b') : f.group !== 'all' && !n.groups.includes(f.group)) return false;
     return true;
   });
@@ -71,7 +106,14 @@ export interface Summary {
   byDay: { date: string; total: number; sent: number }[];
 }
 
-const minutesBetween = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 60_000;
+// Mốc thời gian lặp lại rất nhiều giữa các bản sao thông báo: đổi chuỗi sang số một lần rồi dùng lại.
+const msCache = new Map<string, number>();
+const msOf = (s: string) => {
+  let v = msCache.get(s);
+  if (v === undefined) msCache.set(s, (v = new Date(s).getTime()));
+  return v;
+};
+const minutesBetween = (a: string, b: string) => (msOf(b) - msOf(a)) / 60_000;
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 
 /** Hai chặng của thời gian phản hồi, chỉ tính thông báo đã giao. */
@@ -88,18 +130,33 @@ function responseOf(rows: Notification[]) {
 export async function fetchSummary(f: StatsFilter): Promise<Summary> {
   await wait();
   const rows = filterNotifications(f);
-  const byDay = DAYS.filter((d) => d.date >= f.from && d.date <= f.to).map((d) => {
-    const dayRows = rows.filter((r) => r.createdAt.startsWith(d.date));
-    return { date: d.date, total: dayRows.length, sent: dayRows.filter((r) => r.send === 'SENT').length };
-  });
+  // Một lượt đếm cho mọi ô số (toàn thành phố có hàng trăm nghìn dòng).
+  const days = DAYS.filter((d) => d.date >= f.from && d.date <= f.to).map((d) => ({ date: d.date, total: 0, sent: 0 }));
+  const dayAt = new Map(days.map((d) => [d.date, d]));
+  const c = { sent: 0, delivered: 0, pending: 0, failed: 0, other: 0 };
+  const unique = new Set<number>();
+  for (const r of rows) {
+    const day = dayAt.get(r.createdAt.slice(0, 10));
+    if (day) {
+      day.total++;
+      if (r.send === 'SENT') day.sent++;
+    }
+    if (r.send === 'SENT') c.sent++;
+    else if (r.send === 'PENDING') c.pending++;
+    else if (r.send === 'FAILED') c.failed++;
+    else c.other++;
+    if (r.delivery === 'DELIVERED' || r.delivery === 'ACCEPTED') c.delivered++;
+    unique.add(r.taxpayerId);
+  }
+  const byDay = days;
   return {
     total: rows.length,
-    sent: rows.filter((r) => r.send === 'SENT').length,
-    delivered: rows.filter((r) => r.delivery === 'DELIVERED' || r.delivery === 'ACCEPTED').length,
-    pending: rows.filter((r) => r.send === 'PENDING').length,
-    failed: rows.filter((r) => r.send === 'FAILED').length,
-    other: rows.filter((r) => r.send === 'UNKNOWN' || r.send === 'EXPIRED' || r.send === 'SKIPPED').length,
-    uniqueTaxpayers: new Set(rows.map((r) => r.taxpayerId)).size,
+    sent: c.sent,
+    delivered: c.delivered,
+    pending: c.pending,
+    failed: c.failed,
+    other: c.other,
+    uniqueTaxpayers: unique.size,
     avgResponse: responseOf(rows).total,
     updatedAt: UPDATED_AT,
     stale: false,
@@ -136,8 +193,7 @@ export interface ObligationBreakdown {
 
 export async function fetchObligations(f: StatsFilter): Promise<ObligationBreakdown> {
   await wait(520);
-  const ids = scopeIds(f.unit);
-  const scope = ids ? taxpayers.filter((t) => ids.has(t.id)) : taxpayers;
+  const scope = taxpayersIn(scopeSel(f.unit));
   const tally = (kind: 'filePriority' | 'payPriority') => {
     const r: Record<Priority, number> = { OVERDUE: 0, DUE_SOON: 0, IN_TERM: 0 };
     scope.forEach((t) => t[kind] && r[t[kind]!]++);
@@ -184,14 +240,14 @@ export async function fetchNotifications(qy: NotificationQuery): Promise<Page<No
     if (qy.send !== 'all' && n.send !== qy.send) return false;
     // Lọc "Đã tiếp nhận" gồm cả hai mã DELIVERED và ACCEPTED.
     if (qy.delivery === 'DELIVERED' ? n.delivery !== 'DELIVERED' && n.delivery !== 'ACCEPTED' : qy.delivery !== 'all' && n.delivery !== qy.delivery) return false;
-    return matchQ(taxpayers[n.taxpayerId], qy.q);
+    return matchQ(tpOf(n.taxpayerId), qy.q);
   });
   const start = (qy.page - 1) * qy.size;
   return {
     total: rows.length,
     rows: rows.slice(start, start + qy.size).map((n) => ({
       ...n,
-      taxpayer: taxpayers[n.taxpayerId],
+      taxpayer: tpOf(n.taxpayerId),
     })),
   };
 }
@@ -210,13 +266,16 @@ export interface TaxpayerQuery extends StatsFilter {
 
 export async function fetchTaxpayers(qy: TaxpayerQuery): Promise<Page<Taxpayer>> {
   await wait();
-  const ids = scopeIds(qy.unit);
   const notifiedSet = qy.notified ? new Set(filterNotifications(qy).map((n) => n.taxpayerId)) : null;
   const rank: Record<Priority, number> = { OVERDUE: 0, DUE_SOON: 1, IN_TERM: 2 };
-  const top = (t: Taxpayer) => Math.min(t.filePriority ? rank[t.filePriority] : 9, t.payPriority ? rank[t.payPriority] : 9);
-  const rows = taxpayers
+  const topCache = new Map<number, number>();
+  const top = (t: Taxpayer) => {
+    let v = topCache.get(t.id);
+    if (v === undefined) topCache.set(t.id, (v = Math.min(t.filePriority ? rank[t.filePriority] : 9, t.payPriority ? rank[t.payPriority] : 9)));
+    return v;
+  };
+  const rows = taxpayersIn(scopeSel(qy.unit))
     .filter((t) => {
-      if (ids && !ids.has(t.id)) return false;
       if (notifiedSet) {
         if (!notifiedSet.has(t.id)) return false;
       } else if (!t.fileCount && !t.payCount) return false;
@@ -233,12 +292,23 @@ export async function fetchTaxpayers(qy: TaxpayerQuery): Promise<Page<Taxpayer>>
 
 export async function fetchTaxpayerNotifications(id: number) {
   await wait(260);
-  return notifications.filter((n) => n.taxpayerId === id).slice(0, 10);
+  return unitNotifications(unitOfId(id)).filter((n) => n.taxpayerId === id).slice(0, 10);
 }
 
 /* ---------- Đợt gửi (có trạng thái thay đổi được) ---------- */
 
-const runStore: SendRun[] = runs.map((r) => ({ ...r, timeline: [...r.timeline] }));
+// Mỗi cơ sở một kho đợt riêng; cơ sở 2–25 dựng khi được xem lần đầu.
+const copyRun = (r: SendRun): SendRun => ({ ...r, timeline: [...r.timeline] });
+const runStores = new Map<number, SendRun[]>([[0, runs.map(copyRun)]]);
+function runsOf(k: number) {
+  let list = runStores.get(k);
+  if (!list) {
+    list = unitRunsSeed(k).map(copyRun);
+    runStores.set(k, list);
+  }
+  return list;
+}
+const findRun = (id: string) => runsOf(unitOfRun(id)).find((x) => x.id === id);
 
 export interface RunQuery extends StatsFilter {
   status: 'all' | RunStatus;
@@ -247,29 +317,40 @@ export interface RunQuery extends StatsFilter {
   size: number;
 }
 
-// Đợt gửi là của cả Thuế cơ sở nên không tách theo tổ/cán bộ: mọi phạm vi xem cùng một số liệu đợt.
+// Đợt gửi là của cả Thuế cơ sở nên không tách theo tổ/cán bộ: phạm vi tổ, cán bộ xem đợt của cơ sở mình.
 export async function fetchRuns(qy: RunQuery): Promise<Page<SendRun>> {
   await wait();
-  const rows = runStore
+  const rows = scopeSel(qy.unit).units.flatMap(runsOf)
     .filter((r) => r.date >= qy.from && r.date <= qy.to && (qy.status === 'all' || r.status === qy.status))
     .filter((r) => !qy.q || r.id.toLowerCase().includes(qy.q.trim().toLowerCase()))
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   const start = (qy.page - 1) * qy.size;
   return { total: rows.length, rows: rows.slice(start, start + qy.size) };
 }
 
-/** Đợt còn đang vận hành gần nhất trong phạm vi: câu trả lời đầu tiên của màn Thống kê. */
-export async function fetchActiveRun(_f: StatsFilter) {
+export interface ActiveRuns {
+  /** Đợt đang vận hành mới nhất (dùng khi phạm vi chỉ có một đợt đang chạy). */
+  first: SendRun;
+  count: number;
+  sent: number;
+  total: number;
+  pending: number;
+}
+
+/** Đợt còn đang vận hành trong phạm vi: câu trả lời đầu tiên của màn Thống kê. Toàn thành phố có thể nhiều đợt cùng chạy. */
+export async function fetchActiveRun(f: StatsFilter): Promise<ActiveRuns | null> {
   await wait();
-  const r = runStore
+  const list = scopeSel(f.unit).units.flatMap(runsOf)
     .filter((x) => !['DONE', 'CANCELLED'].includes(x.status))
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
-  return r ? { ...r, timeline: [...r.timeline] } : null;
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  if (!list.length) return null;
+  const sum = (k: 'sent' | 'total' | 'pending') => list.reduce((s, r) => s + r[k], 0);
+  return { first: copyRun(list[0]), count: list.length, sent: sum('sent'), total: sum('total'), pending: sum('pending') };
 }
 
 export async function fetchRun(id: string) {
   await wait(240);
-  const r = runStore.find((x) => x.id === id);
+  const r = findRun(id);
   if (!r) throw new ApiError('LOAD', 'Không tìm thấy đợt gửi.');
   return { ...r, timeline: [...r.timeline] };
 }
@@ -290,7 +371,7 @@ const ACTION_TEXT: Record<RunAction, string> = { approve: 'Duyệt đợt', paus
 
 export async function actOnRun(id: string, action: RunAction, reason: string, expected: RunStatus, by: string) {
   await wait(600);
-  const r = runStore.find((x) => x.id === id)!;
+  const r = findRun(id)!;
   if (r.status !== expected) throw new ApiError('STATE_CHANGED', 'Đợt đã đổi trạng thái trong lúc bạn đang xem. Chi tiết đã được tải lại.');
   if (!RUN_ACTIONS[r.status].includes(action)) throw new ApiError('STATE_CHANGED', 'Thao tác không còn hợp lệ với trạng thái hiện tại.');
   r.status = NEXT[action];
@@ -405,7 +486,7 @@ export async function retryNotifications(ids: string[], by: string) {
   let ok = 0;
   let skipped = 0;
   ids.forEach((id) => {
-    const n = notifications.find((x) => x.id === id);
+    const n = notificationById(id);
     if (!n || n.send !== 'FAILED' || !failReason(n).retry) return void skipped++;
     n.send = 'PENDING';
     n.processedAt = undefined;
@@ -419,7 +500,7 @@ export async function retryNotifications(ids: string[], by: string) {
 export async function fetchRetryableIds(qy: NotificationQuery) {
   await wait(200);
   return filterNotifications(qy, qy.day)
-    .filter((n) => n.send === 'FAILED' && failReason(n).retry && matchQ(taxpayers[n.taxpayerId], qy.q))
+    .filter((n) => n.send === 'FAILED' && failReason(n).retry && matchQ(tpOf(n.taxpayerId), qy.q))
     .map((n) => n.id);
 }
 

@@ -1,13 +1,14 @@
 import { IconButton } from '@/shared/components/IconButton';
 import { DialogFrame, Feedback, OptionGroup, TextareaField } from '@/shared/components/Controls';
+import { SkelKv, SkelTable } from '@/shared/components/Skeletons';
 import { Button } from '@/shared/ui/button';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { cancelSend, channelName, fetchSend, fetchSendRecipients, reasonText, type DeliveryState, type RecipientFilter, type SendView } from './notifyApi';
+import { audienceHasCount, cancelSend, channelName, fetchSend, fetchSendRecipients, reasonText, type DeliveryState, type RecipientFilter, type SendView } from './notifyApi';
 import Overlay from '@/shared/components/Overlay';
-import { BlockEmpty, BlockError, Skel } from '@/shared/components/Blocks';
+import { BlockEmpty, BlockError } from '@/shared/components/Blocks';
 import { StatusPill } from '@/shared/components/Status';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { dmyhm, num } from '@/shared/lib/format';
@@ -76,7 +77,7 @@ export function SendDetail({ id, onClose }: { id: string; onClose: () => void })
       {q.isError ? (
         <BlockError message="Không tải được lần gửi." onRetry={() => q.refetch()} />
       ) : !s ? (
-        <Skel w="100%" h={240} />
+        <SkelKv rows={6} />
       ) : (
         <>
           <section className="ov-section">
@@ -86,7 +87,7 @@ export function SendDetail({ id, onClose }: { id: string; onClose: () => void })
             </div>
             <dl className="kv">
               <dt>Người gửi</dt><dd>{s.createdBy}, {dmyhm(s.createdAt)}</dd>
-              <dt>Người nhận</dt><dd>{s.audienceLabel} · <span className="num">{num(s.total)}</span> NNT</dd>
+              <dt>Người nhận</dt><dd>{s.audienceLabel}{!audienceHasCount(s.audienceLabel) && <> · <span className="num">{num(s.total)}</span> NNT</>}</dd>
               <dt>Nội dung</dt><dd>{s.contentLabel}</dd>
               {s.canceled && (<><dt>Đã hủy</dt><dd>{s.canceled.by}, {dmyhm(s.canceled.at)}: {s.canceled.reason}</dd></>)}
             </dl>
@@ -102,7 +103,7 @@ export function SendDetail({ id, onClose }: { id: string; onClose: () => void })
               <OptionGroup aria-label="Lọc người nhận" value={filter} onValueChange={(v) => (setFilter(v), setPage(1))} options={[{ value: 'all', label: 'Tất cả' }, { value: 'problem', label: 'Có vấn đề' }]} />
             </div>
             {!rq.data ? (
-              <Skel w="100%" h={160} />
+              <SkelTable rows={4} cols={4} />
             ) : rq.data.total === 0 ? (
               <BlockEmpty>Không có người nhận nào gặp vấn đề.</BlockEmpty>
             ) : (

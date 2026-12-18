@@ -26,10 +26,10 @@ export interface Channel {
 }
 
 let channels: Channel[] = [
-  { id: 'IN_APP', name: 'Hộp thư trong ứng dụng', desc: 'Lưu vào hộp thư chung của NNT trên Mobile và Web; đọc trên thiết bị nào cũng đồng bộ.', status: 'ACTIVE', receipt: 'VERIFIED', retrySafe: 'VERIFIED', history: [] },
-  { id: 'IHANOI', name: 'Thông báo đẩy iHanoi', desc: 'Đẩy qua iHanoi theo CCCD đã ánh xạ. iHanoi chỉ xác nhận đã tiếp nhận, chưa xác minh có xác nhận đã tới máy.', status: 'ACTIVE', receipt: 'UNVERIFIED', retrySafe: 'UNVERIFIED', history: [] },
-  { id: 'EMAIL', name: 'Email', desc: 'Chưa chọn nhà cung cấp và địa chỉ gửi. Cần thông tin kết nối và kiểm thử hợp đồng trước khi bật.', status: 'NOT_CONNECTED', receipt: 'NONE', retrySafe: 'NONE', history: [] },
-  { id: 'ZALO', name: 'Zalo OA', desc: 'Chưa có tài khoản OA và mẫu tin được Zalo duyệt. Không gửi được nội dung tự do qua Zalo.', status: 'NOT_CONNECTED', receipt: 'NONE', retrySafe: 'NONE', history: [] },
+  { id: 'IN_APP', name: 'Hộp thư trong ứng dụng', desc: 'Lưu vào hộp thư của NNT, đọc được trên Mobile và Web.', status: 'ACTIVE', receipt: 'VERIFIED', retrySafe: 'VERIFIED', history: [] },
+  { id: 'IHANOI', name: 'Thông báo đẩy iHanoi', desc: 'Đẩy qua iHanoi theo CCCD đã ánh xạ.', status: 'ACTIVE', receipt: 'UNVERIFIED', retrySafe: 'UNVERIFIED', history: [] },
+  { id: 'EMAIL', name: 'Email', desc: 'Chưa chọn nhà cung cấp và địa chỉ gửi.', status: 'NOT_CONNECTED', receipt: 'NONE', retrySafe: 'NONE', history: [] },
+  { id: 'ZALO', name: 'Zalo OA', desc: 'Chưa có tài khoản OA và mẫu tin được Zalo duyệt.', status: 'NOT_CONNECTED', receipt: 'NONE', retrySafe: 'NONE', history: [] },
 ];
 
 export async function fetchChannels() {
@@ -275,6 +275,9 @@ export interface DeliveryView {
   reason?: string;
   attempts: Attempt[];
 }
+/** Nhãn người nhận đã có số NNT khi chọn từng NNT ("12 NNT được chọn"): khi đó không ghi thêm số. */
+export const audienceHasCount = (label: string) => label.endsWith('NNT được chọn');
+
 export interface SendView extends Omit<SendRequest, 'recipients'> {
   status: 'SENDING' | 'DONE' | 'CANCELED';
   total: number;

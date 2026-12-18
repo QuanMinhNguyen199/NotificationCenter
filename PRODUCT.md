@@ -14,7 +14,7 @@ React + TypeScript + Vite, shadcn/ui (Radix + Tailwind CSS 4), Sonner, Apache EC
 
 Ba cấp tài khoản (thay cho Quản trị trung tâm / Cán bộ đơn vị / Chỉ đọc, chốt 03/11/2026 theo bảng yêu cầu chức năng mục 4–5):
 
-- **Lãnh đạo cơ sở** — xem thống kê toàn Thuế cơ sở, lọc theo tổ hoặc từng cán bộ; sửa thiết lập; duyệt, tạm dừng, hủy đợt gửi; đổi vai trò, tổ và trạng thái tài khoản cán bộ.
+- **Lãnh đạo cơ sở** — chọn xem toàn bộ 25 Thuế cơ sở hoặc từng Thuế cơ sở; sửa thiết lập; duyệt, tạm dừng, hủy đợt gửi; đổi vai trò, tổ và trạng thái tài khoản cán bộ.
 - **Lãnh đạo tổ** — xem thống kê của tổ mình, lọc theo cán bộ trong tổ; xem thiết lập và danh sách tài khoản của tổ (không sửa).
 - **Cán bộ** — chỉ xem thống kê của NNT mình phụ trách; xem thiết lập (không sửa); không có màn Tài khoản.
 
@@ -64,7 +64,7 @@ Người dùng yêu cầu 4 nhóm chức năng và đồng ý làm bằng mock t
 - **Nợ thuế:** số HKD nợ, tổng nợ, nợ quá hạn; xu hướng 12 tháng; báo cáo định kỳ theo tháng tải về dạng Excel (.xlsx). Số tháng trước suy theo xu hướng minh họa.
 - **Hỗ trợ HKD:** yêu cầu 30 ngày theo cán bộ, địa bàn, loại; trạng thái mới / đang xử lý / chờ bổ sung / đã giải quyết / từ chối; danh sách chờ HKD bổ sung.
 - **Nhắc việc (mục 5, thêm 06/11/2026):** thống kê 4 loại nhắc: sắp đến hạn (nghĩa vụ khai/nộp còn 0–7 ngày), quá hạn chưa làm, việc phải làm (nghĩa vụ đã phát sinh, còn trên 7 ngày tới hạn), sắp đạt ngưỡng doanh thu (doanh thu từ đầu năm đạt mức "gần ngưỡng" trong Thiết lập, mặc định 80%, của mốc 1 / 3 / 50 tỷ). Mỗi loại có HKD đã nhắc, thông báo đã gửi, tỷ lệ đã tiếp nhận, HKD hoàn thành sau nhắc, HKD còn phải nhắc; biểu đồ 30 ngày; bảng theo mốc doanh thu (nút sang Thiết lập) và theo đơn vị. Số HKD theo hạn lấy từ cùng dữ liệu NNT với Thống kê; số thông báo, tỷ lệ tiếp nhận và tỷ lệ hoàn thành là hệ số giả định. Giả định: "phải làm một việc" = nghĩa vụ trong hạn (chưa tới cửa sổ sắp hạn); "hoàn thành sau nhắc" không áp dụng cho ngưỡng doanh thu. **Tên hiển thị (13/11/2026):** ba loại nhắc theo hạn dùng đúng tên mức ưu tiên của Danh sách nghĩa vụ: Sắp hạn, Quá hạn, Còn trong hạn ("việc phải làm" trong yêu cầu = Còn trong hạn). Bảng hiệu quả nhắc: cả hàng bấm được, mở Danh sách nghĩa vụ lọc đúng mức; không còn dòng ngưỡng doanh thu (đã có bảng riêng).
-- **Phạm vi:** giống Thống kê (lãnh đạo cơ sở so sánh tổ, lãnh đạo tổ so sánh cán bộ trong tổ, cán bộ cố định NNT mình phụ trách).
+- **Phạm vi:** giống Thống kê (lãnh đạo cơ sở chọn toàn bộ hoặc từng Thuế cơ sở, lãnh đạo tổ xem cả tổ hoặc từng cán bộ trong tổ, cán bộ cố định NNT mình phụ trách).
 - Chưa có: nguồn dữ liệu tờ khai, nợ, yêu cầu hỗ trợ thật; định nghĩa chính thức "xử lý thành công", "nộp thuế theo hồ sơ"; báo cáo định kỳ theo mẫu biểu của cơ quan thuế; lọc theo khoảng thời gian.
 - **Nhãn Đề xuất (12/11/2026, yêu cầu người dùng, thay quy tắc nhãn trước đó):** bỏ toàn bộ nhãn Giả lập vì mọi số liệu của bản mẫu đều là dữ liệu giả, ai dùng cũng biết. Không dùng khối ghi chú chiếm cả dòng; chỉ đặt badge "Đề xuất" nhỏ cạnh tiêu đề hoặc nhãn chỉ số của phần do nhóm thiết kế tự đặt (bộ KPI hỗ trợ, nhóm trạng thái/loại yêu cầu, công thức và kỳ thống kê, phân nhóm tuân thủ, nợ bình quân, mẫu báo cáo, định nghĩa nhắc việc, quy tắc ngày nghỉ, mức quá hạn, OTP, dấu hiệu bất thường). Giải thích nằm trong tooltip của badge (rê chuột, focus hoặc chạm). Ô KPI có badge thì badge thay cho icon ⓘ. Badge không có nghĩa là đã được duyệt.
 
@@ -101,7 +101,7 @@ Vùng chạm ≥44px, input mobile ≥16px, tương phản ≥4.5:1, focus rõ, 
 
 - **Yêu cầu người dùng:** mỗi dòng doanh thu trong sổ có ô ghi hóa đơn tương ứng. Hóa đơn bán ra mà không có dòng sổ nào trỏ tới là hóa đơn chưa ghi sổ. Kết quả phải là danh sách cụ thể (hộ nào, hóa đơn số mấy, bao nhiêu tiền) để cán bộ cầm đi nhắc. Không phải hộ nào cũng xuất hóa đơn.
 - **Triển khai:** tab "Đối chiếu hóa đơn" trong Quản lý HKD, phạm vi giống các tab khác. Chọn kỳ theo tháng (08–10/2026), tìm theo tên/MST. Mỗi dòng là một hộ: hóa đơn chưa ghi sổ (ký hiệu, số, ngày lập, tiền), tổng tiền, x/y hóa đơn bán ra; xếp theo tiền chưa ghi sổ giảm dần. Excel xuất mỗi hóa đơn một dòng. Mock: `web/src/features/hkd/invoiceApi.ts`.
-- **Hộ không xuất hóa đơn** trong kỳ không được đối chiếu và không tính là đã khớp; đếm riêng ở ô "Hộ không xuất hóa đơn". Dòng sổ không ghi hóa đơn (bán lẻ) không tính là sai. Hộ có hóa đơn nhưng chưa ghi dòng sổ nào trong kỳ gắn nhãn "Chưa có dòng sổ nào" và tóm tắt dải số hóa đơn. Danh sách đầy đủ của một hộ mở ở panel bên phải (toàn màn hình trên mobile), có Excel riêng cho hộ; dòng bảng chỉ hiện tối đa 3 hóa đơn. Lọc nhóm hộ bằng ô chọn trong hàng bộ lọc, không kèm số đếm (yêu cầu người dùng 09/12/2026, thay cho badge): Mọi nhóm hộ / Chưa có dòng sổ nào / Sót một vài hóa đơn; khi lọc nhóm đầu, nhãn trên từng dòng được ẩn. Quy tắc đối chiếu nằm trong tooltip ô KPI "Hóa đơn chưa ghi sổ", không có dòng chú thích dưới bộ lọc.
+- **Hộ không xuất hóa đơn** trong kỳ không được đối chiếu và không tính là đã khớp; đếm riêng ở ô "Hộ không xuất hóa đơn". Dòng sổ không ghi hóa đơn (bán lẻ) không tính là sai. Hộ có hóa đơn nhưng chưa ghi dòng sổ nào trong kỳ ghi "Chưa có dòng sổ nào" ngay trong ô tóm tắt dải số hóa đơn (bỏ nhãn riêng ở cột hộ từ 18/12/2026 vì lặp với ô này). Danh sách đầy đủ của một hộ mở ở panel bên phải (toàn màn hình trên mobile), có Excel riêng cho hộ; dòng bảng chỉ hiện tối đa 3 hóa đơn. Lọc nhóm hộ bằng ô chọn trong hàng bộ lọc, không kèm số đếm (yêu cầu người dùng 09/12/2026, thay cho badge): Mọi nhóm hộ / Chưa có dòng sổ nào / Sót một vài hóa đơn; khi lọc nhóm đầu, nhãn trên từng dòng được ẩn. Quy tắc đối chiếu nằm trong tooltip ô KPI "Hóa đơn chưa ghi sổ", không có dòng chú thích dưới bộ lọc.
 - **Giả định chưa xác nhận:** hộ doanh thu từ 1 tỷ/năm xuất hóa đơn hằng tháng, hộ nhỏ chỉ một phần xuất; số tiền là tổng tiền thanh toán trên hóa đơn; khớp theo ký hiệu + số hóa đơn; chưa loại hóa đơn bị hủy/thay thế; kỳ tháng hiện tại tính tới ngày dữ liệu cuối nên hóa đơn cuối kỳ có thể chỉ là chưa kịp ghi sổ. Chưa có nguồn hóa đơn điện tử và sổ doanh thu thật.
 
 ### Rút gọn theo nghiệp vụ (06/11/2026)
@@ -119,7 +119,7 @@ Theo yêu cầu gộp chức năng trùng của người dùng, điều hướng
 
 - **Bằng chứng:** `web/doc/view.docx` chia nội dung thành Cán bộ và Lãnh đạo, không yêu cầu thêm mục điều hướng hoặc tab Lãnh đạo.
 - **Quyết định triển khai:** dùng các màn nghiệp vụ hiện có và hiển thị theo quyền. Số liệu tổng hợp, so sánh cơ sở và hiệu quả cán bộ nằm trong Thống kê cho lãnh đạo cơ sở; bảng Theo đơn vị nằm trong Quản lý HKD cho lãnh đạo; phân quyền nằm trong Tài khoản. Link `#/lanh-dao` từ bản làm sai mở về Thống kê.
-- **Phạm vi kết quả cơ sở (12/11/2026, yêu cầu người dùng):** tạm cho lãnh đạo cơ sở chọn xem từng cơ sở trong 25 Thuế cơ sở A–Y, mặc định A; giới hạn phạm vi theo quyền sẽ bổ sung sau. KPI và cơ sở được nhấn mạnh trong xếp hạng đi theo lựa chọn; bộ lọc thống kê thông báo bên dưới độc lập. Chỉ A có dữ liệu cán bộ trong bản mẫu; cơ sở khác hiện trạng thái chưa có dữ liệu.
+- **Phạm vi xem của lãnh đạo cơ sở:** bộ lọc ở Thống kê và Quản lý HKD dùng 25 Thuế cơ sở (mã A–Y), mặc định Toàn bộ Thuế cơ sở. Kết quả cơ sở có số liệu tổng hợp 25 đơn vị và nhấn đơn vị đang chọn trong bảng xếp hạng. Thống kê thông báo giữ bộ lọc riêng. Dữ liệu chi tiết về thông báo, HKD và cán bộ chỉ có tại Thuế cơ sở 1 trong bản mẫu. Phạm vi toàn bộ ghi rõ phần dữ liệu chi tiết hiện có, còn cơ sở 2–25 hiển thị trạng thái chưa có dữ liệu chi tiết.
 - **Chưa xác nhận:** giới hạn quyền so sánh 25 Thuế cơ sở sau giai đoạn mở tạm, mẫu số tỷ lệ nộp tờ khai và chỉ số đánh giá cán bộ. Số liệu tổng hợp hiện là mock 30 ngày đến 28/10/2026, có phạm vi và kỳ riêng với bộ lọc thông báo.
 
 ### Ngày nghỉ trong lịch thông báo (12/11/2026)
@@ -139,3 +139,15 @@ Theo yêu cầu gộp chức năng trùng của người dùng, điều hướng
 - `routing: false`: bỏ mục Chuyển tuyến khỏi sidebar và thanh dưới, link `#/chuyen-tuyen` mở Thống kê, chuông chỉ còn hộ có dấu hiệu bất thường.
 - `aiQa: false`: bỏ tab Hỏi đáp AI trong Quản lý HKD và tab Hội thoại (với Geo AI) trong hồ sơ hộ.
 - Vẫn giữ: loại thông báo "Kết quả chuyển tuyến" (đang giả lập) trong danh mục loại và lịch thông báo, nhóm D3 trong Thiết lập.
+
+### Nợ thuế lũy kế (17/12/2026)
+
+Theo yêu cầu người dùng, mục Nợ thuế bỏ báo cáo định kỳ và hai bảng đơn vị/địa bàn. Biểu đồ toàn chiều ngang có bộ lọc lũy kế tháng, quý, năm và kỳ kết thúc; Excel xuất đúng kỳ/phạm vi đang xem. Thay mô tả báo cáo định kỳ ở trên. Giả định: số dư nợ cuối kỳ, không cộng giữa các kỳ; hiển thị từ đầu năm trong phạm vi dữ liệu sẵn có. Quý/năm chưa đủ dùng tháng cuối có dữ liệu. Nợ quá hạn lịch sử nội suy theo tổng nợ, chưa đối chiếu nghiệp vụ.
+- **Điều chỉnh Nợ thuế:** quý gồm đủ 3 tháng, chỉ cho chọn quý đủ dữ liệu; số dư lấy tại cuối quý. Thay giả định cho phép quý thiếu tháng ở trên. Năm vẫn dùng tháng cuối có dữ liệu.
+
+### Dữ liệu minh họa cho 25 Thuế cơ sở (18/12/2026)
+
+- **Yêu cầu người dùng:** áp dụng mock data cho các Thuế cơ sở. Người dùng chọn: "Toàn bộ Thuế cơ sở" là tổng 25 cơ sở; dữ liệu phủ mọi màn (danh sách NNT, thông báo, đợt gửi, hóa đơn, nợ, nhắc việc, cán bộ).
+- **Triển khai:** Thuế cơ sở 1 giữ nguyên dữ liệu gốc (mục 5 đặc tả, 10.000 thông báo, 6.200 NNT). 24 cơ sở còn lại sinh ổn định trong `web/src/shared/data/city.ts`: mỗi hộ gốc có 0–2 bản sao theo quy mô cơ sở, kèm hệ số riêng về tỷ lệ tuân thủ, xử lý thành công, thời gian phản hồi và dùng ứng dụng. Mọi dữ liệu gắn với một hộ đi theo hộ đó nên KPI, biểu đồ và danh sách khớp nhau; bảng So sánh 25 Thuế cơ sở lấy số từ cùng nguồn với màn Quản lý HKD. Mỗi cơ sở có 3 tổ, 13 tài khoản với tên giả lập.
+- **Cách hiển thị:** xem toàn thành phố thì chiều "Địa bàn" và bảng so sánh chia theo Thuế cơ sở; Hiệu quả cán bộ xếp chung cán bộ của 25 cơ sở, thêm cột cơ sở; khối đợt đang gửi ở Thống kê gộp các đợt đang chạy. Lãnh đạo cơ sở 1 chỉ duyệt, dừng, hủy đợt của cơ sở 1; đợt cơ sở khác chỉ xem. Lịch thông báo, Hiệu quả gửi, Gửi chủ động, Thiết lập, Tài khoản vẫn là của cơ sở 1.
+- **Giả định chưa xác nhận:** quy mô và các hệ số của 24 cơ sở là số giả lập; địa bàn của cơ sở 2–25 ghi "Địa bàn 1–5" để không gán sai tên phường thật; MST giả lập có dạng 9 + mã cơ sở + số thứ tự. Toàn thành phố khoảng 274.000 thông báo, 159.000 NNT có thông báo, 265.000 HKD — chỉ để minh họa giao diện ở quy mô lớn, không phải số vận hành.

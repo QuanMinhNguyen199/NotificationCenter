@@ -1,7 +1,7 @@
 // [Thêm] Hồ sơ từng hộ và lịch sử hỏi đáp AI (view.docx mục 2). Toàn bộ là dữ liệu giả lập:
 // hệ thống thật chưa có nguồn hội thoại, hồ sơ điện tử hay đánh giá câu trả lời AI.
 import { PERIOD, taxpayers } from '@/shared/data/mock';
-import { officerOf } from '@/shared/data/org';
+import { officerOfTaxpayer, taxpayerById } from '@/shared/data/city';
 import type { Taxpayer } from '@/shared/data/types';
 
 const wait = (ms = 420) => new Promise((r) => setTimeout(r, ms));
@@ -150,7 +150,7 @@ export function conversationOf(taxpayerId: number): ChatMessage[] {
 
 export async function fetchProfile(taxpayerId: number) {
   await wait();
-  const t = taxpayers[taxpayerId];
+  const t = taxpayerById(taxpayerId)!;
   return { filings: filingsOf(t), conversation: conversationOf(taxpayerId) };
 }
 
@@ -205,4 +205,4 @@ export async function rateQa(id: string, rating: QaRating, note: string, by: str
 }
 
 /** NNT do cán bộ phụ trách (dùng lọc phạm vi). */
-export const ownerOf = (taxpayerId: number) => officerOf[taxpayerId];
+export const ownerOf = (taxpayerId: number) => officerOfTaxpayer(taxpayerId);

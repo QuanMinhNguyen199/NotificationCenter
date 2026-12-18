@@ -8,7 +8,7 @@ import { fetchRuns } from '@/shared/api/mockApi';
 import { BlockError } from '@/shared/components/Blocks';
 import { RUN } from '@/shared/lib/status';
 import { Pill } from '@/shared/components/Status';
-import { UNITS } from '@/shared/data/mock';
+import { ALL_UNITS, OWN_UNIT, isUnitScope } from '@/shared/data/taxUnits';
 import { dmy, num, pct } from '@/shared/lib/format';
 import { useBreakpoint } from '@/shared/lib/useMedia';
 import type { RunStatus, SendRun } from '@/shared/data/types';
@@ -28,7 +28,7 @@ export function RunProgress({ r }: { r: SendRun }) {
         <div className="progress__fill" style={{ width: `${(r.sent / Math.max(r.total, 1)) * 100}%` }} />
       </div>
       <span className="progress__label">
-        Đã gửi {num(r.sent)}/{num(r.total)} — {pct(r.sent, r.total)}
+        Đã gửi {num(r.sent)}/{num(r.total)} · {pct(r.sent, r.total)}
       </span>
     </div>
   );
@@ -36,6 +36,8 @@ export function RunProgress({ r }: { r: SendRun }) {
 
 export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; open: (k: string) => void; reset: () => void }) {
   const bp = useBreakpoint();
+  // Xem toàn bộ 25 cơ sở: ghi cơ sở dưới ngày của đợt.
+  const city = p.unit === ALL_UNITS;
   const q = useQuery({
     // Đổi bộ lọc hoặc trang: giữ dòng cũ làm mờ tại chỗ, không về skeleton.
     placeholderData: keepPreviousData,
@@ -51,7 +53,7 @@ export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; 
       render: (_, r) => (
         <span className="cell-tp">
           <span className="cell-tp__name id">{r.id}</span>
-          <span className="cell-tp__mst">{dmy(r.date)}</span>
+          <span className="cell-tp__mst">{dmy(r.date)}{city && ` · ${unitName(r.unit)}`}</span>
         </span>
       ),
     },
@@ -85,11 +87,12 @@ export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; 
 
   return (
     <>
-      {/* Đợt tự động lập chung cho cả cơ sở: nói một lần thay vì lặp cột Đơn vị ở mọi dòng. */}
-      <p className="runs-scope">
-        Đợt tự động được lập chung cho toàn {unitName(UNITS[0].id)}.
-        {p.unit !== 'ALL' && ' Số thông báo và NNT trong đợt gồm cả NNT ngoài phạm vi đang xem.'}
-      </p>
+      {/* Đợt tự động lập chung cho cả cơ sở: chỉ nhắc khi phạm vi đang xem hẹp hơn cơ sở, vì lúc đó số trong đợt gồm cả NNT ngoài phạm vi. */}
+      {!isUnitScope(p.unit) && (
+        <p className="runs-scope">
+          Đợt tự động được lập chung cho toàn {unitName(OWN_UNIT)}, nên số thông báo và NNT trong đợt gồm cả NNT ngoài phạm vi đang xem.
+        </p>
+      )}
       <ListToolbar
         search={<Search value={p.rq} onSearch={(rq) => set({ rq, page: 1 })} placeholder="Tìm theo mã đợt" label="Tìm đợt gửi theo mã" />}
         filters={<><ChoiceSelect aria-label="Lọc trạng thái đợt" value={p.rs} options={RUN_OPTIONS} onValueChange={(rs) => set({ rs, page: 1 })} className="choice-select--w200" />
@@ -114,7 +117,7 @@ export function RunsPane({ p, set, open, reset }: { p: StatsParams; set: SetFn; 
                 <div className="m-card__top">
                   <span className="cell-tp">
                     <button type="button" className="m-card__link cell-tp__name id" onClick={() => open(`r:${r.id}`)}>{r.id}</button>
-                    <span className="cell-tp__mst">{dmy(r.date)}</span>
+                    <span className="cell-tp__mst">{dmy(r.date)}{city && ` · ${unitName(r.unit)}`}</span>
                   </span>
                   <Pill map={RUN} value={r.status} />
                   <ChevronRight className="m-card__chev" aria-hidden="true" />

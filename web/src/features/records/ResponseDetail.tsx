@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchResponse, type StatsFilter } from '@/shared/api/mockApi';
-import { BlockError, Skel } from '@/shared/components/Blocks';
+import { SkelKv } from '@/shared/components/Skeletons';
+import { BlockError } from '@/shared/components/Blocks';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { dm, dmy, duration, num, pct } from '@/shared/lib/format';
 import { InfoTip } from '@/shared/components/InfoTip';
@@ -14,7 +15,7 @@ export function ResponseDetail({ filter }: { filter: StatsFilter }) {
   const { scopeLabel } = usePermissions();
   const q = useQuery({ queryKey: ['response', filter], queryFn: () => fetchResponse(filter) });
   if (q.isError) return <BlockError message="Không tải được thời gian phản hồi." onRetry={() => q.refetch()} />;
-  if (!q.data) return <Skel w="100%" h={240} />;
+  if (!q.data) return <SkelKv rows={5} />;
   const r = q.data;
   const scope = `${scopeLabel(filter.unit)}, ${dm(filter.from)}–${dmy(filter.to)}`;
   if (r.total == null) {

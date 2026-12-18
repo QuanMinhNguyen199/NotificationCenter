@@ -569,3 +569,40 @@ Theo yêu cầu người dùng: thao tác Tìm, Xuất/Tải Excel, Làm mới, 
 - **Giả định chưa xác nhận:** nghiệp vụ chưa nói có ràng buộc bước phút; hiện nhận mọi phút. Nếu cần bội số 5 phút, thêm kiểm tra khi rời ô.
 - **Kiểm chứng:** đã thử trên trình duyệt (gõ 7 kiểu, gõ sai, ↑↓ + Enter). Chưa thử trình đọc màn hình thật và bàn phím ảo trên thiết bị.
 
+
+## Nợ thuế: tập trung vào lũy kế (17/12/2026)
+
+- **Yêu cầu:** bỏ Báo cáo định kỳ, Theo đơn vị và Theo địa bàn; mở rộng biểu đồ ra toàn chiều ngang, thêm xuất Excel và lọc lũy kế tháng/quý/năm.
+- **Quyết định triển khai:** giữ chỉ số tổng hợp, biểu đồ rộng toàn khung và cao 360px. Chọn kiểu lũy kế rồi kỳ kết thúc; chỉ số, biểu đồ và Excel cùng kỳ và phạm vi. Bộ lọc xuống dòng ở 375px; nút Excel theo component chung.
+- **Giả định nghiệp vụ:** nợ là số dư cuối kỳ, không cộng số dư các tháng; lũy kế hiển thị các kỳ trong năm đến kỳ được chọn. Quý/năm dùng tháng cuối có dữ liệu và ghi rõ khoảng dữ liệu; lịch sử chỉ có 11/2025–10/2026. Nợ quá hạn lịch sử nội suy theo cùng hệ số với tổng nợ, chưa có nguồn thật.
+- **Kiểm chứng đề xuất:** chọn một quý, đọc đúng kỳ chốt và đối chiếu tệp Excel với biểu đồ. Chưa thử nhiệm vụ này với cán bộ thực tế.
+- **Bằng chứng kiểm tra giao diện:** TypeScript, lint và build chạy qua (còn cảnh báo cấu hình đã có). Trình duyệt Edge giả lập desktop 1440px và mobile 375px: đổi được ba kiểu kỳ, chọn đến 03/2026, tải .xlsx có đúng 3 dòng tháng; không lỗi JavaScript, chiều rộng trang 375px không tràn ngang. Ảnh và tệp tại `.taste-skill/debt-*`. Đây là kiểm tra kỹ thuật, chưa phải thử nghiệm người dùng.
+
+### Rút gọn bộ lọc Nợ thuế (17/12/2026)
+
+- **Yêu cầu:** rút ngắn câu chữ, phân rõ năm trong dropdown.
+- **Quyết định:** nhãn Tháng / Quý / Năm; tiêu đề Nợ thuế lũy kế; dòng kỳ dạng 01/2026 – 10/2026 · Số dư cuối kỳ. Dropdown tháng/quý chia nhóm Năm 2026, Năm 2025, có đường ngăn; từng mục chỉ ghi Tháng 1 hoặc Quý 1. Ô đã chọn giữ cả năm để rõ ngữ cảnh. Chế độ Năm hiển thị trực tiếp từng năm, không lặp nhãn nhóm.
+- **Chưa xác nhận:** chưa thử mức dễ quét nhóm năm với cán bộ thực tế.
+- **Điều chỉnh theo người dùng:** một quý phải đủ 3 tháng. Bộ lọc quý chỉ nhận nhóm đủ ba tháng (I: 1–3, II: 4–6, III: 7–9, IV: 10–12), lấy số dư tháng cuối quý. Dữ liệu hiện có chỉ cho chọn quý I–III/2026; không tính 11–12/2025 hoặc 10/2026 thành quý đủ. Quyết định này thay quy tắc cho phép quý thiếu tháng ở trên.
+
+### Tách năm khỏi danh sách kỳ (17/12/2026)
+
+- **Yêu cầu/bối cảnh:** dropdown nhóm toàn bộ tháng/quý qua nhiều năm sẽ dài khi có dữ liệu từ 2022.
+- **Quyết định:** tách ô Năm riêng; danh sách kỳ chỉ thuộc năm đã chọn, tối đa 12 tháng hoặc 4 quý. Chế độ Năm chỉ cần ô năm. Đổi năm chọn kỳ cuối có dữ liệu, giữ năm khi đổi kiểu kỳ; năm chưa có quý đủ ba tháng hiển thị rỗng và khóa xuất Excel.
+- **Bằng chứng:** TypeScript/lint qua; trình duyệt kiểm tra lọc kỳ, xuất Excel, 375px không tràn ngang. Dữ liệu hiện chỉ có 2025–2026, chưa có dữ liệu thật từ 2022; danh sách năm lấy từ dữ liệu trả về.
+
+## Polish toàn web: bớt chữ phụ và chỗ lặp (18/12/2026)
+
+- **Yêu cầu người dùng:** xóa helper-text và sub-text không cần thiết, chỉnh margin, bỏ chỗ trùng hoặc overkill.
+- **Nguyên tắc áp dụng:** một thông tin chỉ nói một lần; dòng phụ KPI chỉ giữ khi không tự suy ra được (giữ mẫu số, so sánh hạng, kỳ khác nhau); tiêu đề không lặp tên tab; điều đúng với mọi dòng nói một lần trên bảng.
+- **Đã bỏ:** ghi chú "dữ liệu hiện có từ 1 trong 25 cơ sở" ở Thống kê và Quản lý HKD; dòng phụ "134.899 xử lý thành công", "Thất bại 7,9%", "Trung bình theo cơ sở" ở Kết quả cơ sở; dải chỉ số của Hiệu quả nhắc việc (cùng số với cột Chưa hoàn thành và bảng Ngưỡng doanh thu, nhãn Đề xuất chuyển vào dòng bảng); cột Cập nhật ở Danh sách nghĩa vụ (mọi dòng bằng mốc chốt, Excel vẫn giữ); mốc chốt lặp trong chú thích biểu đồ nghĩa vụ; dòng Cách gửi và Nhóm quy tắc (mã D1a…) ở Loại thông báo cùng tiêu đề "Các loại thông báo"; khối "Hai cách gửi" ở Thiết lập (đã có ở dải Một ngày vận hành và mô tả Khung giờ gửi); hai dòng toàn "—" của kênh chưa kết nối và phần mô tả kênh lặp dòng khả năng; cột Trạng thái ở Tài khoản (nhãn Tạm khóa đặt cạnh tên); số NNT lặp sau "12 NNT được chọn".
+- **Gộp:** Hiệu quả gửi còn hai thẻ, mỗi thẻ gồm số 30 ngày, mục tiêu và xu hướng (thay dải chỉ số lặp tiêu đề, ⓘ và mục tiêu của biểu đồ). Bảng Cơ cấu và tuân thủ thu sau nút "Xem dạng bảng" như So sánh 25 Thuế cơ sở; khi đóng bảng vẫn có cho trình đọc màn hình.
+- **Margin:** nội dung dưới thanh tab cấp trang (Quản lý HKD, Thông báo, Thiết lập) cách thanh tab 24px (`.view-tabs--page`); thẻ Thiết lập và nhóm Tài khoản cùng lề trong 20px với thẻ dashboard; tiêu đề cột bảng danh sách theo thang chữ 13/600 màu chữ chính; ô Phạm vi ở Thống kê trên điện thoại trải hết hàng.
+- **Kiểm chứng:** typecheck, lint, build qua; chụp 17 màn ở 1440px và 390px, thêm lãnh đạo tổ và cán bộ; không màn nào tràn ngang. Chưa kiểm chứng với người dùng việc bỏ dải chỉ số ở Hiệu quả nhắc việc: nên thử nhiệm vụ "tìm số HKD quá hạn chưa hoàn thành sau nhắc" và đo thời gian.
+
+## Skeleton đúng hình (18/12/2026)
+
+- **Yêu cầu người dùng:** áp dụng skeleton loading; chọn phương án "lần tải đầu, đúng hình". Giữ quy tắc 05/11: đổi bộ lọc hoặc phạm vi thì giữ số cũ, làm mờ, không quay về skeleton. Không shimmer (giữ nguyên tắc chuyển động không lặp).
+- **Bộ skeleton dùng chung** (`web/src/shared/components/Skeletons.tsx`): biểu đồ cột/đường (trục, lưới, cột, nhãn trục), thanh ngang (xếp hạng, cơ cấu), bảng (dòng tiêu đề, cột số căn phải), lịch tháng (7 × 5 ô), thẻ danh sách, cặp nhãn – giá trị, thẻ thiết lập, dải chỉ số. Mỗi khối giữ chiều cao của nội dung thật để không nhảy bố cục. Thay các khối xám lớn và hàng "Đang tải" ở Thiết lập.
+- **Trợ năng:** skeleton ẩn với trình đọc màn hình; một dòng trạng thái chung (`LoadingStatus`, `role="status"`) báo "Đang tải dữ liệu" khi có khối đang tải lần đầu. Chế độ màu cưỡng bức giữ khối skeleton bằng màu hệ thống GrayText. Theo guide skeleton của Modern Web Guidance, áp ở dạng component vì biểu đồ ECharts không có phần tử thật để tô tại chỗ.
+- **Chưa áp:** tab Nợ thuế (`DebtTab.tsx` đang được sửa song song), các ô nhỏ trong form Tạo lần gửi.

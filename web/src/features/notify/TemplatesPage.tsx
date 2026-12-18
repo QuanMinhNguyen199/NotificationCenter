@@ -1,5 +1,6 @@
 import { DialogFrame, Feedback, TextareaField } from '@/shared/components/Controls';
 import { Button } from '@/shared/ui/button';
+import { SkelCards } from '@/shared/components/Skeletons';
 import { Input } from '@/shared/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
@@ -7,7 +8,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { AUTO_VARS, draftOf, fetchTemplates, publishDraft, publishedOf, saveDraft, type Template } from './notifyApi';
 import Overlay from '@/shared/components/Overlay';
-import { BlockEmpty, BlockError, Skel } from '@/shared/components/Blocks';
+import { BlockEmpty, BlockError } from '@/shared/components/Blocks';
 import { StatusPill } from '@/shared/components/Status';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { dmyhm } from '@/shared/lib/format';
@@ -158,7 +159,7 @@ export default function TemplatesPage() {
       {q.isError ? (
         <BlockError message="Không tải được danh sách mẫu tin." onRetry={() => q.refetch()} />
       ) : !q.data ? (
-        <Skel w="100%" h={200} />
+        <SkelCards n={3} />
       ) : q.data.length === 0 ? (
         <BlockEmpty>Chưa có mẫu tin nào.</BlockEmpty>
       ) : (

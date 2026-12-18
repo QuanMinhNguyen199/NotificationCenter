@@ -1,5 +1,6 @@
 import { MobileDisclosure } from '@/shared/components/MobileDisclosure';
 import { ChoiceSelect } from '@/shared/components/Controls';
+import { SkelBars, SkelTable } from '@/shared/components/Skeletons';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, type ReactNode } from 'react';
 import { SortTable, type Col } from '@/shared/components/SortTable';
@@ -10,7 +11,8 @@ import { downloadXlsx } from '@/shared/lib/xlsx';
 import { ExcelButton } from '@/shared/components/ExcelButton';
 import { dmy, num, pct } from '@/shared/lib/format';
 import { useBreakpoint } from '@/shared/lib/useMedia';
-import { CITY_UNITS, OWN_UNIT, unitName, fetchCityComparison, fetchOfficerPerf, type OfficerPerf, type UnitRow } from './leaderApi';
+import { fetchCityComparison, fetchOfficerPerf, type OfficerPerf, type UnitRow } from './leaderApi';
+import { ALL_UNITS, CITY_SCOPES, unitName } from '@/shared/data/taxUnits';
 import './leader.css';
 import { TOP_N } from '@/shared/components/TopRows';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, ChevronDown, ChevronUp } from 'lucide-react';
@@ -61,18 +63,19 @@ type CityData = Awaited<ReturnType<typeof fetchCityComparison>>;
 
 function KpiRow({ data, error, onRetry }: { data?: CityData; error: boolean; onRetry: () => void }) {
   if (error) return <BlockError message="Không tải được chỉ số chính." onRetry={onRetry} />;
-  const own = data?.units.find((u) => u.own);
+  const selected = data?.units.find((u) => u.own);
+  const values = selected ?? data?.total;
   const sk = <Skel w={80} h={28} />;
-  const rank = (k: MetricKey) => (data ? `Hạng ${rankOf(data.units, k)}/${data.units.length}` : '');
+  const rank = (k: MetricKey) => (selected && data ? `Hạng ${rankOf(data.units, k)}/${data.units.length}` : '');
   return (
-    <KpiStrip busy={!data} label="Chỉ số chính của đơn vị">
-      <Kpi label="Tỷ lệ nộp tờ khai" value={own ? rate(own.fileRate) : sk} note={own && data && `${rank('fileRate')}; trung bình thành phố ${rate(data.avg.fileRate)}`} />
-      <Kpi label="Tổng tờ khai tiếp nhận" value={own ? num(own.received) : sk} note={own && `${num(own.accepted)} xử lý thành công`} />
-      {/* Thất bại = 100% − thành công: gộp vào một ô để không lặp số. */}
-      <Kpi label="Xử lý thành công" value={own ? rate(own.okRate) : sk} note={own && data && `Thất bại ${rate(own.failRate)} · ${rank('okRate')}; trung bình thành phố ${rate(data.avg.okRate)}`} />
-      <Kpi label="Thời gian phản hồi trung bình của cán bộ" value={own ? hours(own.avgHours) : sk} note={own && data && `${rank('avgHours')}; trung bình thành phố ${hours(data.avg.avgHours)}`} />
+    <KpiStrip busy={!data} label="Chỉ số chính theo phạm vi">
+      <Kpi label="Tỷ lệ nộp tờ khai" value={values ? rate(values.fileRate) : sk} note={selected && data && `${rank('fileRate')} · Trung bình thành phố ${rate(data.avg.fileRate)}`} />
+      <Kpi label="Tổng tờ khai tiếp nhận" value={values ? num(values.received) : sk} />
+      {/* Thất bại = 100% − thành công, tự suy ra được nên không ghi thêm. */}
+      <Kpi label="Xử lý thành công" value={values ? rate(values.okRate) : sk} note={selected && data && `${rank('okRate')} · Trung bình thành phố ${rate(data.avg.okRate)}`} />
+      <Kpi label="Thời gian phản hồi trung bình của cán bộ" value={values ? hours(values.avgHours) : sk} note={selected && data && `${rank('avgHours')} · Trung bình thành phố ${hours(data.avg.avgHours)}`} />
       {/* Tổng người dùng ứng dụng HKD; không quy ra tỷ lệ trên tổng HKD hay số đăng ký iHanoi. */}
-      <Kpi label="Tổng số người dùng app HKD" value={own ? num(own.users) : sk} />
+      <Kpi label="Tổng số người dùng app HKD" value={values ? num(values.users) : sk} />
     </KpiStrip>
   );
 }
@@ -83,12 +86,12 @@ function RankChart({ data, metric, tableToggle }: { data: CityData; metric: Metr
   const m = METRICS[metric];
   const all = ranked(data.units, metric);
   const avg = m.value(data.avg);
-  const own = all.find((u) => u.own)!;
-  const ownRank = all.indexOf(own) + 1;
+  const own = all.find((u) => u.own);
+  const ownRank = all.findIndex((u) => u.own) + 1;
   // Thu gọn: 5 đơn vị đầu + đơn vị mình (nếu ngoài top 5); mở để xem đủ 25.
   const [open, setOpen] = useState(false);
   const collapsed = !open && ownRank > TOP_N;
-  const rows = open ? all : collapsed ? [...all.slice(0, TOP_N), own] : all.slice(0, TOP_N);
+  const rows = open ? all : collapsed && own ? [...all.slice(0, TOP_N), own] : all.slice(0, TOP_N);
   const hidden = collapsed ? ownRank - TOP_N - 1 : 0;
   // Trục bắt đầu từ 0 để độ dài thanh phản ánh đúng tỷ lệ giữa các đơn vị.
   const max = Math.max(avg, ...all.map(m.value)) || 1;
@@ -177,7 +180,7 @@ function CityCompare({ data, error, onRetry }: { data?: CityData; error: boolean
             <ExcelButton label="Xuất so sánh 25 Thuế cơ sở ra Excel" disabled={!data} onExport={exportCsv} />
           </div>}
         >
-          {!data ? <Skel w="100%" h={200} /> : <>
+          {!data ? <SkelBars rows={5} rowHeight={34} label={130} /> : <>
             {/* Bảng đủ các chỉ số, mở tại chỗ, không hiện sẵn. */}
             <RankChart data={data} metric={metric} tableToggle={
               <button type="button" className="top-rows__toggle" aria-expanded={showTable} aria-controls="leader-city-table" onClick={() => setShowTable((v) => !v)}>
@@ -199,9 +202,12 @@ function CityCompare({ data, error, onRetry }: { data?: CityData; error: boolean
 /* ---------- 3. Hiệu quả cán bộ ---------- */
 
 function OfficerSection({ unit }: { unit: string }) {
-  const q = useQuery({ queryKey: ['leader-officers'], queryFn: fetchOfficerPerf, enabled: unit === OWN_UNIT });
+  const q = useQuery({ queryKey: ['leader-officers', unit], queryFn: () => fetchOfficerPerf(unit) });
+  const city = unit === ALL_UNITS;
   const rowHead: Col<OfficerPerf> = { key: 'name', label: 'Cán bộ', sort: (o) => o.name.split(' ').slice(-1)[0], render: (o) => o.name };
   const cols: Col<OfficerPerf>[] = [
+    // Xem toàn thành phố: cán bộ của 25 cơ sở xếp chung, thêm cột cơ sở.
+    ...(city ? [{ key: 'unit', label: 'Thuế cơ sở', sort: (o: OfficerPerf) => o.unitName, render: (o: OfficerPerf) => o.unitName }] : []),
     { key: 'team', label: 'Tổ', sort: (o) => o.teamName, render: (o) => o.teamName },
     { key: 'decl', label: 'Tờ khai xử lý', sort: (o) => o.declarations, render: (o) => num(o.declarations), desc: true },
     { key: 'req', label: 'Yêu cầu hỗ trợ', sort: (o) => o.requests, render: (o) => num(o.requests), desc: true },
@@ -212,13 +218,12 @@ function OfficerSection({ unit }: { unit: string }) {
     <section className="leader-section" aria-labelledby="leader-officers">
       <div className="leader-section__head">
         <h3 id="leader-officers" className="leader-section__title">
-          <SectionTitle badges={<ProtoBadge note="Trước khi dùng để đánh giá cán bộ, lãnh đạo cần thống nhất cách tính, ngưỡng đúng hạn (tạm 48 giờ), ai được xem và cách tính khác biệt do địa bàn. Tỷ lệ đúng hạn là số giả lập." />}>Hiệu quả cán bộ trong {unitName(unit)}</SectionTitle>
+          <SectionTitle badges={<ProtoBadge note="Trước khi dùng để đánh giá cán bộ, lãnh đạo cần thống nhất cách tính, ngưỡng đúng hạn (tạm 48 giờ), ai được xem và cách tính khác biệt do địa bàn. Tỷ lệ đúng hạn là số giả lập." />}>{city ? 'Hiệu quả cán bộ của 25 Thuế cơ sở' : `Hiệu quả cán bộ trong ${unitName(unit)}`}</SectionTitle>
         </h3>
       </div>
       <Panel className="dashboard-card--static">
-        {unit !== OWN_UNIT ? <BlockEmpty>Chưa có dữ liệu cán bộ của {unitName(unit)} trong bản mẫu.</BlockEmpty>
-          : q.isError ? <BlockError message="Không tải được số liệu cán bộ." onRetry={() => q.refetch()} />
-          : !q.data ? <Skel w="100%" h={240} />
+        {q.isError ? <BlockError message="Không tải được số liệu cán bộ." onRetry={() => q.refetch()} />
+          : !q.data ? <SkelTable rows={5} cols={6} />
             : q.data.length === 0 ? <BlockEmpty>Chưa có cán bộ quản lý HKD đang hoạt động.</BlockEmpty>
               : <SortTable label="Hiệu quả cán bộ" rows={q.data} rowKey={(o) => o.id} rowHead={rowHead} cols={cols} initial={{ key: 'hours', dir: 'asc' }} />}
       </Panel>
@@ -231,7 +236,7 @@ function OfficerSection({ unit }: { unit: string }) {
 export default function LeaderStats() {
   const { role } = usePermissions();
   // Tạm mở đủ 25 cơ sở theo yêu cầu; giới hạn phạm vi sẽ bổ sung sau.
-  const [unit, setUnit] = useState(OWN_UNIT);
+  const [unit, setUnit] = useState(ALL_UNITS);
   const city = useQuery({ queryKey: ['leader-city'], queryFn: fetchCityComparison, enabled: role === 'base' });
   const data = useMemo(() => city.data && ({
     ...city.data,
@@ -246,12 +251,14 @@ export default function LeaderStats() {
       {/* Phạm vi kết quả cơ sở độc lập với bộ lọc thống kê thông báo bên dưới. */}
       <div className="leader-section__head">
         <h2 className="leader-section__title">Kết quả cơ sở</h2>
-        <ChoiceSelect aria-label="Phạm vi kết quả cơ sở" prefix="Phạm vi:" value={unit} onValueChange={setUnit} options={CITY_UNITS} className="leader-scope-select" />
+        <ChoiceSelect aria-label="Phạm vi kết quả cơ sở" prefix="Phạm vi:" value={unit} onValueChange={setUnit} options={CITY_SCOPES} className="leader-scope-select" />
         <span className="scope-text"><span className="scope-text__label">Kỳ:</span>{dmy(PERIOD_FROM)} – {dmy(AS_OF)} (30 ngày)</span>
       </div>
       <KpiRow data={data} error={city.isError} onRetry={() => city.refetch()} />
       <MobileDisclosure label="So sánh 25 Thuế cơ sở"><CityCompare data={data} error={city.isError} onRetry={() => city.refetch()} /></MobileDisclosure>
-      <MobileDisclosure label="Hiệu quả cán bộ"><OfficerSection unit={unit} /></MobileDisclosure>
+      <MobileDisclosure label="Hiệu quả cán bộ">
+        <OfficerSection unit={unit} />
+      </MobileDisclosure>
     </section>
   );
 }

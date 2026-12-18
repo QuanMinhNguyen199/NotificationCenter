@@ -1,7 +1,8 @@
 import ReactECharts from '@/shared/components/Chart';
 import { useMemo } from 'react';
+import { SkelBars } from '@/shared/components/Skeletons';
 import type { ObligationBreakdown } from '@/shared/api/mockApi';
-import { BlockError, Panel, Skel } from '@/shared/components/Blocks';
+import { BlockError, Panel } from '@/shared/components/Blocks';
 import { dmyhm, num } from '@/shared/lib/format';
 import { useBreakpoint, useReducedMotion } from '@/shared/lib/useMedia';
 import { chartMotion } from '@/shared/lib/motion';
@@ -114,7 +115,7 @@ export function ObligationChart({
       {error ? (
         <BlockError message="Không tải được số NNT theo nghĩa vụ." lastGood="2026-10-28T02:05" onRetry={onRetry} />
       ) : loading || !option ? (
-        <Skel w="100%" h={mobile ? 150 : 170} />
+        <SkelBars rows={2} rowHeight={mobile ? 64 : 72} label={70} />
       ) : (
         <ReactECharts
           option={option}
@@ -157,7 +158,7 @@ export function ObligationChart({
             ))}
           </div>
           <p className="chart-note">
-            Chốt {dmyhm(data.cutoff)}. Tổng NNT còn nghĩa vụ <b>{num(data.unique)}</b>, {num(data.both)} NNT có cả khai và nộp.
+            Tổng NNT còn nghĩa vụ <b>{num(data.unique)}</b>, trong đó {num(data.both)} NNT có cả khai và nộp.
           </p>
         </>
       )}

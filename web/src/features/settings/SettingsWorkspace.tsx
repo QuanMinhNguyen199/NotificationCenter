@@ -11,7 +11,7 @@ export default function SettingsWorkspace() {
   const { confirmLeave } = useGuard();
   const current = params.get('nhom') === 'kenh' && canViewChannels ? 'kenh' : 'tu-dong';
   if (!canViewChannels) return <ConfigPage />;
-  return <ViewTabs value={current} onValueChange={(nhom) => confirmLeave(() => navigate('/thiet-lap', { nhom }))} items={[
+  return <ViewTabs className="view-tabs--page" value={current} onValueChange={(nhom) => confirmLeave(() => navigate('/thiet-lap', { nhom }))} items={[
     { key: 'tu-dong', label: 'Quy tắc nhắc tự động', children: current === 'tu-dong' ? <ConfigPage /> : null },
     { key: 'kenh', label: 'Kênh gửi', children: current === 'kenh' ? <ChannelsPage /> : null },
   ]} />;

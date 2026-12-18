@@ -1,21 +1,13 @@
 // Mock API cho phần thống kê của lãnh đạo trong màn Thống kê (view.docx).
-// Số của Thuế cơ sở 1 lấy từ cùng nguồn với màn Quản lý HKD (fetchDaily/fetchStructure/fetchSupport) để hai màn khớp nhau.
-// 24 đơn vị còn lại là dữ liệu giả lập, sinh ổn định từ hạt giống cố định; cần API cấp thành phố khi có.
-import { fetchDaily, fetchStructure, fetchSupport } from '@/features/hkd/hkdApi';
-import { orgSnapshot } from '@/shared/api/mockApi';
-import { TEAMS } from '@/shared/data/org';
+// Số của từng Thuế cơ sở lấy từ cùng nguồn với màn Quản lý HKD (dailyStats/structureStats/supportStats) để hai màn khớp nhau.
+// Thuế cơ sở 1 là dữ liệu gốc của bản mẫu; 24 cơ sở còn lại là dữ liệu giả lập (shared/data/city.ts). Cần API cấp thành phố khi có.
+import { dailyStats, hkdCount, supportStats } from '@/features/hkd/hkdApi';
+import { scopeSel, staffOfUnit, teamsOfUnit } from '@/shared/api/mockApi';
+import { SHAPES, unitLabel } from '@/shared/data/city';
+import { CITY_UNITS } from '@/shared/data/taxUnits';
 import { seededRandom } from '@/shared/lib/random';
 
 const wait = (ms = 380) => new Promise((r) => setTimeout(r, ms));
-
-export const OWN_UNIT = 'A';
-/** 25 Thuế cơ sở trên địa bàn thành phố. Mã nội bộ A … Y, tên hiển thị đánh số 1 … 25. */
-export const CITY_UNITS = Array.from({ length: 25 }, (_, i) => {
-  const value = String.fromCharCode(65 + i);
-  return { value, label: `Thuế cơ sở ${i + 1}` };
-});
-const UNIT_IDS = CITY_UNITS.map((u) => u.value);
-export const unitName = (id: string) => CITY_UNITS.find((u) => u.value === id)?.label ?? `Thuế cơ sở ${id}`;
 
 export interface UnitRow {
   id: string;
@@ -39,72 +31,56 @@ export interface UnitRow {
   hkd: number;
 }
 
-// Hệ số giả lập cố định theo đơn vị; tạo một lần để mọi lần gọi trả cùng số.
-const rand = seededRandom(28102026);
-const SHAPE = UNIT_IDS.map((id) => ({
-  id,
-  size: 0.55 + rand() * 1.05,
-  ok: 0.875 + rand() * 0.105,
-  file: 0.74 + rand() * 0.22,
-  hours: 16 + rand() ** 1.4 * 46,
-  app: 0.42 + rand() * 0.34,
-}));
-
 /** So sánh 25 Thuế cơ sở trong 30 ngày đến 28/10/2026. */
-export async function fetchCityComparison(): Promise<{ units: UnitRow[]; avg: Omit<UnitRow, 'id' | 'name' | 'own'> }> {
-  const [daily, structure, support] = await Promise.all([fetchDaily('ALL'), fetchStructure('ALL', 'ward'), fetchSupport('ALL'), wait()]);
-  const received = daily.series.reduce((s, x) => s + x.received, 0);
-  const accepted = daily.series.reduce((s, x) => s + x.accepted, 0);
-  const ownFile = 0.86;
-  const own: UnitRow = {
-    id: OWN_UNIT,
-    name: unitName(OWN_UNIT),
-    own: true,
-    received,
-    accepted,
-    expected: Math.round(received / ownFile),
-    fileRate: ownFile,
-    okRate: received ? accepted / received : 0,
-    failRate: received ? 1 - accepted / received : 0,
-    avgHours: support.avgHours ?? 0,
-    users: daily.registered,
-    hkd: structure.total,
-  };
-  const units = SHAPE.map((s): UnitRow => {
-    if (s.id === OWN_UNIT) return own;
-    const r = Math.round(received * s.size);
-    const a = Math.round(r * s.ok);
-    const hkd = Math.round(structure.total * s.size);
+export async function fetchCityComparison() {
+  await wait();
+  const units = CITY_UNITS.map((unit, k): UnitRow => {
+    const daily = dailyStats(unit.value);
+    const received = daily.series.reduce((s, x) => s + x.received, 0);
+    const accepted = daily.series.reduce((s, x) => s + x.accepted, 0);
+    // Tỷ lệ nộp tờ khai: mẫu số tạm suy từ tỷ lệ đặc trưng của cơ sở (cơ sở 1: 86%).
+    const file = SHAPES[k].file;
     return {
-      id: s.id,
-      name: unitName(s.id),
-      own: false,
-      received: r,
-      accepted: a,
-      expected: Math.round(r / s.file),
-      fileRate: s.file,
-      okRate: r ? a / r : 0,
-      failRate: r ? 1 - a / r : 0,
-      avgHours: s.hours,
-      users: Math.round(hkd * s.app),
-      hkd,
+      id: unit.value,
+      name: unit.label,
+      own: k === 0,
+      received,
+      accepted,
+      expected: Math.round(received / file),
+      fileRate: file,
+      okRate: received ? accepted / received : 0,
+      failRate: received ? 1 - accepted / received : 0,
+      avgHours: supportStats(unit.value).avgHours ?? 0,
+      users: daily.registered,
+      hkd: hkdCount(unit.value),
     };
   });
-  const sum = (k: keyof UnitRow) => units.reduce((t, u) => t + (u[k] as number), 0);
+  const sum = (k: keyof Omit<UnitRow, 'id' | 'name' | 'own'>) => units.reduce((t, u) => t + u[k], 0);
   const n = units.length;
+  const receivedTotal = sum('received');
+  const acceptedTotal = sum('accepted');
+  const expectedTotal = sum('expected');
   // Trung bình thành phố: tỷ lệ tính trên tổng (không trung bình cộng các tỷ lệ), thời gian phản hồi lấy trung bình đơn vị.
   const avg = {
-    received: sum('received') / n,
-    accepted: sum('accepted') / n,
-    expected: sum('expected') / n,
-    fileRate: sum('received') / sum('expected'),
-    okRate: sum('accepted') / sum('received'),
-    failRate: 1 - sum('accepted') / sum('received'),
+    received: receivedTotal / n,
+    accepted: acceptedTotal / n,
+    expected: expectedTotal / n,
+    fileRate: expectedTotal ? receivedTotal / expectedTotal : 0,
+    okRate: receivedTotal ? acceptedTotal / receivedTotal : 0,
+    failRate: receivedTotal ? 1 - acceptedTotal / receivedTotal : 0,
     avgHours: sum('avgHours') / n,
     users: sum('users') / n,
     hkd: sum('hkd') / n,
   };
-  return { units, avg };
+  const total = {
+    ...avg,
+    received: receivedTotal,
+    accepted: acceptedTotal,
+    expected: expectedTotal,
+    users: sum('users'),
+    hkd: sum('hkd'),
+  };
+  return { units, avg, total };
 }
 
 export interface OfficerPerf {
@@ -112,6 +88,8 @@ export interface OfficerPerf {
   name: string;
   team: string;
   teamName: string;
+  /** Thuế cơ sở của cán bộ (để xếp chung khi xem toàn thành phố). */
+  unitName: string;
   /** Tờ khai xử lý thành công của NNT do cán bộ phụ trách (30 ngày). */
   declarations: number;
   /** Yêu cầu hỗ trợ đã tiếp nhận (30 ngày). */
@@ -121,24 +99,27 @@ export interface OfficerPerf {
   onTime: number | null;
 }
 
-/** Hiệu quả từng cán bộ trong Thuế cơ sở 1, 30 ngày. */
-export async function fetchOfficerPerf(): Promise<OfficerPerf[]> {
-  const officers = orgSnapshot().filter((s) => s.role === 'officer' && s.active);
-  const [support, ...dailies] = await Promise.all([fetchSupport('ALL'), ...officers.map((o) => fetchDaily(o.id))]);
-  return officers.map((o, i) => {
-    const sup = support.officers.find((r) => r.name === o.name);
-    const r = seededRandom([...o.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
-    const h = sup?.avgHours ?? null;
-    return {
-      id: o.id,
-      name: o.name,
-      team: o.team ?? '',
-      teamName: TEAMS.find((t) => t.id === o.team)?.name ?? '',
-      declarations: dailies[i].series.reduce((s, x) => s + x.accepted, 0),
-      requests: sup?.total ?? 0,
-      avgHours: h,
-      onTime: h == null ? null : Math.max(0.55, Math.min(0.99, 0.97 - (h - 24) / 120 + (r() - 0.5) * 0.06)),
-    };
+/** Hiệu quả từng cán bộ trong phạm vi (một Thuế cơ sở hoặc cả 25 cơ sở), 30 ngày. */
+export async function fetchOfficerPerf(scope: string): Promise<OfficerPerf[]> {
+  await wait();
+  return scopeSel(scope).units.flatMap((k) => {
+    const support = supportStats(CITY_UNITS[k].value);
+    const teams = teamsOfUnit(k);
+    return staffOfUnit(k).filter((s) => s.role === 'officer' && s.active).map((o) => {
+      const sup = support.officers.find((r) => r.name === o.name);
+      const r = seededRandom([...o.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+      const h = sup?.avgHours ?? null;
+      return {
+        id: o.id,
+        name: o.name,
+        team: o.team ?? '',
+        teamName: teams.find((t) => t.id === o.team)?.name ?? '',
+        unitName: unitLabel(k),
+        declarations: dailyStats(o.id).series.reduce((s, x) => s + x.accepted, 0),
+        requests: sup?.total ?? 0,
+        avgHours: h,
+        onTime: h == null ? null : Math.max(0.55, Math.min(0.99, 0.97 - (h - 24) / 120 + (r() - 0.5) * 0.06)),
+      };
+    });
   });
 }
-

@@ -12,7 +12,7 @@ import { BlockError } from '@/shared/components/Blocks';
 import { PRIORITY } from '@/shared/lib/status';
 import { Pill } from '@/shared/components/Status';
 import { OBLIGATION_CUTOFF } from '@/shared/data/mock';
-import { dmy, dmyhm, hm, num } from '@/shared/lib/format';
+import { dmyhm, num } from '@/shared/lib/format';
 import { useBreakpoint } from '@/shared/lib/useMedia';
 import type { Priority, Taxpayer } from '@/shared/data/types';
 import { filterOf, type StatsParams } from '@/features/stats/useStatsParams';
@@ -50,7 +50,7 @@ export function TaxpayersPane({ p, set, open, reset }: { p: StatsParams; set: Se
     );
 
   const cols: DataColumns<Taxpayer> = [
-    { title: 'Cập nhật', key: 'u', width: 112, render: (_, t) => <span className="cell-time">{dmy(t.updatedAt)}<small>{hm(t.updatedAt)}</small></span> },
+    // Mọi dòng cùng mốc chốt nghĩa vụ nên giờ cập nhật nói một lần ở dòng chú thích trên bảng (Excel vẫn giữ cột).
     {
       title: 'NNT / MST',
       key: 'tp',

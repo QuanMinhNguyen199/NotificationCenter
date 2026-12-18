@@ -1,18 +1,17 @@
 import { MobileDisclosure } from '@/shared/components/MobileDisclosure';
 import { ViewTabs, Feedback } from '@/shared/components/Controls';
+import { SkelForm } from '@/shared/components/Skeletons';
 import { Button } from '@/shared/ui/button';
 import { CircleCheck, Eye, History } from 'lucide-react';
 import { toast } from 'sonner';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, saveConfig } from '@/shared/api/mockApi';
-import { Skel } from '@/shared/components/Blocks';
 import { DayRibbon } from './DayRibbon';
 import { CompareModal, HistoryOverlay, PreviewOverlay, SaveDialog, type SaveInput } from './Dialogs';
 import { SectionToggle, UnusedGroups, type Ctx } from './Forms';
 import { sectionsFor } from './sections';
 import { useConfigDraft } from './useConfigDraft';
-import { FEATURES } from '@/shared/lib/features';
 import { AREAS, areaOfField, type AreaId, type FieldKey } from '@/shared/data/config';
 import { usePermissions } from '@/shared/demo/useDemo';
 import { dmyhm } from '@/shared/lib/format';
@@ -171,16 +170,12 @@ export default function ConfigPage() {
 
   const body = (id: AreaId) => {
     if (!ctx || !base) {
-      return [0, 1].map((i) => (
-        <SettingRow key={i} title="Đang tải">
-          <Skel w="100%" h={96} />
-        </SettingRow>
-      ));
+      return [0, 1, 2].map((i) => <section key={i} className="set-row" aria-hidden="true"><SkelForm /></section>);
     }
     if (id === 'unused') return <UnusedGroups />;
     return (
       <>
-        {id === 'schedule' && <MobileDisclosure label="Lịch vận hành và cách gửi">
+        {id === 'schedule' && <MobileDisclosure label="Một ngày vận hành">
         {/* Tổng quan cả lịch, không phải một tham số: trải hết chiều rộng, không cần cột nhãn. */}
         {id === 'schedule' && (
           <section className="cfg-overview">
@@ -190,22 +185,7 @@ export default function ConfigPage() {
             </div>
           </section>
         )}
-        {/* Hai cách gửi tách rõ: nhắc việc theo khung giờ, thông báo sự kiện gửi ngay (view.docx, mục Thiết lập). */}
-        {id === 'schedule' && (
-          <section className="cfg-overview" aria-labelledby="cfg-modes">
-            <h2 className="set-row__title" id="cfg-modes">Hai cách gửi</h2>
-            <dl className="send-modes">
-              <div>
-                <dt>Nhắc việc, gửi theo khung giờ</dt>
-                <dd>Nhắc khai thuế, nhắc nộp thuế, cảnh báo doanh thu. Lập đợt sau lượt rà soát và gửi trong khung {ctx.v.sendStart}–{ctx.v.sendEnd}.</dd>
-              </div>
-              <div>
-                <dt>Theo sự kiện, gửi ngay</dt>
-                <dd>Kết quả hồ sơ, kết quả nộp thuế{FEATURES.routing ? ', kết quả chuyển tuyến' : ''}. Gửi khi có sự kiện, không chờ khung giờ. Chưa có nguồn dữ liệu nên chưa có tham số thiết lập.</dd>
-              </div>
-            </dl>
-          </section>
-        )}
+        {/* "Hai cách gửi" (view.docx) đã thể hiện ở dải giờ trên và mô tả của Khung giờ gửi, nên không tách thành khối riêng. */}
         </MobileDisclosure>}
         {/* Công tắc tắt: ẩn phần thân thẻ và các thẻ thuộc phạm vi của nó; giá trị vẫn giữ trong bản nháp. */}
         {sectionsFor(id, ctx, () => pickArea('schedule'))

@@ -32,7 +32,7 @@ export default function NotificationWorkspace() {
   const current = asked === 'tu-dong' || asked === 'lich' || asked === 'loai' || asked === 'hieu-qua' ? asked : asked === 'thu-vien' && canViewTemplates ? asked : 'chu-dong';
   return <>
     <h1 className="sr-only">Thông báo</h1>
-    <ViewTabs value={current} onValueChange={(muc) => confirmLeave(() => navigate('/gui-thong-bao', { muc }))} items={[
+    <ViewTabs className="view-tabs--page" value={current} onValueChange={(muc) => confirmLeave(() => navigate('/gui-thong-bao', { muc }))} items={[
       { key: 'chu-dong', label: canSend ? 'Gửi chủ động' : 'Lịch sử gửi', children: current === 'chu-dong' ? <SendPage /> : null },
       { key: 'tu-dong', label: 'Đợt tự động', children: current === 'tu-dong' ? <AutomaticSends /> : null },
       { key: 'lich', label: 'Lịch thông báo', children: current === 'lich' ? <NotificationCalendar /> : null },

@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchDaily } from './hkdApi';
+import { SkelChart, SkelTable } from '@/shared/components/Skeletons';
 import { BlockError, Panel, Skel } from '@/shared/components/Blocks';
 import { usePermissions } from '@/shared/demo/useDemo';
 import ReactECharts from '@/shared/components/Chart';
@@ -31,7 +32,7 @@ export function DailyTab({ scope }: { scope: string }) {
       </KpiStrip>
       <div className="charts charts--even">
         <Panel title="Tờ khai theo ngày" className="dashboard-card--static">
-          {!d ? <Skel w="100%" h={220} /> : (
+          {!d ? <SkelChart h={220} bars={30} legend={0} /> : (
             <ReactECharts
               aria-hidden="true"
               style={{ height: 220 }}
@@ -55,7 +56,7 @@ export function DailyTab({ scope }: { scope: string }) {
           </div>
         </Panel>
         <Panel title="Số HKD sử dụng app, chưa nộp tờ khai" className="dashboard-card--static hkd-weekly">
-          {!d ? <Skel w="100%" h={220} /> : (
+          {!d ? <SkelChart h={220} bars={8} legend={0} /> : (
             <ReactECharts
               aria-hidden="true"
               style={{ height: 220 }}
@@ -79,8 +80,8 @@ export function DailyTab({ scope }: { scope: string }) {
           {d && <SrTable caption="Số HKD sử dụng app, chưa nộp tờ khai, theo tuần" head={['Tuần', 'Số hộ']} rows={d.weeks.map((w) => [w.label, num(w.value)])} />}
         </Panel>
       </div>
-      {role !== 'officer' && <Panel title="Theo đơn vị" className="dashboard-card--static hkd-table">
-        {!d ? <Skel w="100%" h={120} /> : (
+      {role === 'team' && <Panel title="Theo đơn vị" className="dashboard-card--static hkd-table">
+        {!d ? <SkelTable rows={3} cols={6} /> : (
           <SortTable
             label="Chỉ tiêu theo đơn vị"
             rows={d.byUnit}

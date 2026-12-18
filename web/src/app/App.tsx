@@ -10,6 +10,8 @@ import AppShell from '@/app/shell/AppShell';
 import { useRoute } from '@/shared/lib/router';
 import { PalettePanel } from '@/dev/PalettePanel';
 import { DUR, tween } from '@/shared/lib/motion';
+import { LoadingStatus } from '@/shared/components/LoadingStatus';
+import { SkelChart, SkelKpis } from '@/shared/components/Skeletons';
 // Tách gói theo route: ECharts chỉ tải ở màn Thống kê.
 const StatsPage = lazy(() => import('@/features/stats/StatsPage'));
 const ConfigPage = lazy(() => import('@/features/settings/SettingsWorkspace'));
@@ -28,11 +30,19 @@ function Routes() {
   const quiet = useAuthTransition();
   // Đổi màn: nội dung hiện dần 160ms (chỉ độ mờ, không trượt) để phản hồi thao tác bấm điều hướng.
   return (
-    <Suspense fallback={<div className="page-skel" aria-busy="true" aria-label="Đang tải màn hình" />}>
+    <>
+    <LoadingStatus />
+    <Suspense fallback={
+      <div className="page-skel" aria-busy="true" aria-label="Đang tải màn hình">
+        <SkelKpis n={4} />
+        <SkelChart h={240} bars={14} legend={0} />
+      </div>
+    }>
       <m.div key={path} initial={quiet ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={tween(DUR.state)}>
         {path === '/chuyen-tuyen' ? <RoutingPage /> : path === '/thiet-lap' ? <ConfigPage /> : path === '/tai-khoan' ? <AccountsPage /> : path === '/gui-thong-bao' ? <SendPage /> : path === '/quan-ly-hkd' ? <HkdPage /> : <StatsPage />}
       </m.div>
     </Suspense>
+    </>
   );
 }
 

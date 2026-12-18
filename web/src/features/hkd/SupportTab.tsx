@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { REQUEST_STATUS_LABEL, fetchSupport, type RequestStatus } from './hkdApi';
+import { SkelTable } from '@/shared/components/Skeletons';
 import { BlockError, Panel, Skel } from '@/shared/components/Blocks';
 import { StatusPill } from '@/shared/components/Status';
 import { dmy, num, pct } from '@/shared/lib/format';
@@ -19,7 +20,7 @@ export function SupportTab({ scope }: { scope: string }) {
   const statuses = Object.keys(REQUEST_STATUS_LABEL) as RequestStatus[];
   const table = (title: string, rows: NonNullable<typeof d>['officers'], first: string) => (
     <Panel title={<span className="title-with-tip">{title}<ProtoBadge note="Các trạng thái yêu cầu là cách phân loại tạm của bản mẫu, cần đối chiếu quy trình hỗ trợ thực tế." /></span>} className="dashboard-card--static hkd-table">
-      {!d ? <Skel w="100%" h={140} /> : (
+      {!d ? <SkelTable rows={3} cols={5} /> : (
         <TopRows total={rows.length} noun="dòng"><table className="mini-table">
           <thead><tr><th scope="col">{first}</th><th scope="col">Tổng</th>{statuses.map((s) => <th scope="col" key={s}>{REQUEST_STATUS_LABEL[s]}</th>)}<th scope="col">Xử lý trung bình</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r.name}><th scope="row">{r.name}</th><td>{num(r.total)}</td>{statuses.map((s) => <td key={s}>{num(r.status[s])}</td>)}<td>{hours(r.avgHours)}</td></tr>)}</tbody>
@@ -40,7 +41,7 @@ export function SupportTab({ scope }: { scope: string }) {
       {table('Theo địa bàn', d?.wards ?? [], 'Địa bàn')}
       <div className="charts">
         <Panel title={<span className="title-with-tip">Theo loại yêu cầu<ProtoBadge note="Danh mục loại yêu cầu là cách phân loại tạm của bản mẫu." /></span>} className="dashboard-card--static hkd-table">
-          {!d ? <Skel w="100%" h={120} /> : (
+          {!d ? <SkelTable rows={3} cols={4} /> : (
             <TopRows total={d.types.length} noun="loại"><table className="mini-table">
               <thead><tr><th scope="col">Loại yêu cầu</th><th scope="col">Số yêu cầu</th><th scope="col">Tỷ lệ</th></tr></thead>
               <tbody>{d.types.map((t) => <tr key={t.name}><th scope="row">{t.name}</th><td>{num(t.total)}</td><td>{pct(t.total, d.total)}</td></tr>)}</tbody>
@@ -48,7 +49,7 @@ export function SupportTab({ scope }: { scope: string }) {
           )}
         </Panel>
         <Panel title="Đang chờ HKD bổ sung" className="dashboard-card--static hkd-table">
-          {!d ? <Skel w="100%" h={120} /> : d.waiting.length === 0 ? <p className="chart-note">Không có yêu cầu chờ bổ sung.</p> : (
+          {!d ? <SkelTable rows={3} cols={4} /> : d.waiting.length === 0 ? <p className="chart-note">Không có yêu cầu chờ bổ sung.</p> : (
             <TopRows total={d.waiting.length} noun="yêu cầu"><table className="mini-table">
               <thead><tr><th scope="col">Mã</th><th scope="col">Ngày</th><th scope="col">Loại</th><th scope="col">Cán bộ</th><th scope="col">Trạng thái</th></tr></thead>
               <tbody>{d.waiting.map((r) => <tr key={r.id}><th scope="row" className="id">{r.id}</th><td>{dmy(r.date)}</td><td>{r.type}</td><td>{r.officerName}</td><td><StatusPill tone={STATUS_TONE[r.status]}>{REQUEST_STATUS_LABEL[r.status]}</StatusPill></td></tr>)}</tbody>

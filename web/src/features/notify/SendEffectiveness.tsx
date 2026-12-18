@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { BlockEmpty, BlockError, Panel, Skel } from '@/shared/components/Blocks';
+import { SkelChart } from '@/shared/components/Skeletons';
 import { StatusPill } from '@/shared/components/Status';
 import { INITIAL_CONFIG } from '@/shared/data/config';
+import { OWN_UNIT } from '@/shared/data/taxUnits';
 import { usePermissions } from '@/shared/demo/useDemo';
 import ReactECharts from '@/shared/components/Chart';
 import { dm, dmy, num } from '@/shared/lib/format';
@@ -13,7 +15,6 @@ import { TARGETS, fetchEffectiveness, type EffectDay, type Effectiveness } from 
 import './notify.css';
 import { DEMO_TODAY } from '@/shared/lib/demoClock';
 import { InfoTip } from '@/shared/components/InfoTip';
-import { Kpi, KpiStrip } from '@/shared/components/Kpi';
 
 const pctFmt = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const p1 = (v: number) => `${pctFmt.format(v)}%`;
@@ -48,6 +49,7 @@ const METRICS: Metric[] = [
 
 const met = (m: Metric, v: number) => (m.strict ? v > m.target : v >= m.target);
 const targetText = (m: Metric) => `${m.strict ? '>' : '≥'} ${m.target}%`;
+const metText = (m: Metric, v: number) => (met(m, v) ? 'Đạt' : m.target - v < 0.05 ? 'Chưa đạt, cần vượt mục tiêu' : `Chưa đạt, thấp hơn ${pctFmt.format(m.target - v)} điểm`);
 
 export function SendEffectiveness() {
   const { user, role, canSeeTaxpayer, scopeLabel, fixedScope, defaultScope } = usePermissions();
@@ -58,12 +60,16 @@ export function SendEffectiveness() {
     placeholderData: keepPreviousData,
   });
   const d = q.data;
-  const scope = scopeLabel(fixedScope ?? defaultScope);
+  const scope = scopeLabel(role === 'base' ? OWN_UNIT : fixedScope ?? defaultScope);
 
+  // Tên tab đã là "Hiệu quả gửi": tiêu đề chỉ cho trình đọc màn hình, phần nhìn thấy là kỳ và phạm vi.
   const head = (
     <div className="nt-eff-head">
-      <h2 className="nt-title">Hiệu quả gửi 30 ngày</h2>
-      <p className="panel__sub">{d ? `${dmy(d.from)} – ${dmy(d.to)}, ${scope}.` : `30 ngày tới ${dmy(DEMO_TODAY)}, ${scope}.`}</p>
+      <h2 className="sr-only">Hiệu quả gửi 30 ngày</h2>
+      <p className="scope-text">
+        <span className="scope-text__label">Kỳ:</span>
+        {d ? `${dmy(d.from)} – ${dmy(d.to)} (30 ngày) · ${scope}` : `30 ngày tới ${dmy(DEMO_TODAY)} · ${scope}`}
+      </p>
     </div>
   );
 
@@ -73,21 +79,7 @@ export function SendEffectiveness() {
   return (
     <div className={`nt-eff${q.isPlaceholderData ? ' is-stale' : ''}`} aria-busy={!d || q.isPlaceholderData}>
       {head}
-      <KpiStrip label="Chỉ số hiệu quả gửi">
-        {METRICS.map((m) => {
-          const v = d ? m.value(d) : 0;
-          const ok = met(m, v);
-          return (
-            <Kpi key={m.key} label={m.title} info={<Definition m={m} />} value={d ? p1(v) : <Skel w={90} h={28} />}
-              note={d ? `${num(m.part(d))} / ${num(m.base(d))} ${m.counts}` : <Skel w={140} h={14} />}>
-              <span className="nt-kpi__target">
-                Mục tiêu {targetText(m)}
-                {d && <StatusPill tone={ok ? 'success' : 'danger'}>{ok ? 'Đạt' : m.target - v < 0.05 ? 'Chưa đạt, cần vượt mục tiêu' : `Chưa đạt, thấp hơn ${pctFmt.format(m.target - v)} điểm`}</StatusPill>}
-              </span>
-            </Kpi>
-          );
-        })}
-      </KpiStrip>
+      {/* Mỗi chỉ số một thẻ: số 30 ngày, mục tiêu và xu hướng theo ngày, thay cho dải chỉ số lặp lại tiêu đề, ⓘ và mục tiêu của biểu đồ. */}
       <div className="charts nt-eff-charts">
         {METRICS.map((m) => <TrendPanel key={m.key} m={m} d={d} />)}
       </div>
@@ -109,8 +101,16 @@ function TrendPanel({ m, d }: { m: Metric; d?: Effectiveness }) {
   const yMin = Math.min(m.yMin, Math.floor(Math.min(...(values.length ? values : [m.yMin])) - 1));
   return (
     <Panel title={<span className="title-with-tip">{m.title}<InfoTip><Definition m={m} /></InfoTip></span>} className="dashboard-card--static">
-      {!d ? <Skel w="100%" h={220} /> : (
+      {!d ? <><div className="nt-eff-figure"><Skel w={90} h={28} /><Skel w={180} h={14} /><Skel w={220} h={12} /></div><SkelChart h={220} bars={30} /></> : (
         <>
+          <div className="nt-eff-figure">
+            <span className="kpi__value">{p1(m.value(d))}</span>
+            <span className="nt-kpi__target">
+              Mục tiêu {targetText(m)}
+              <StatusPill tone={met(m, m.value(d)) ? 'success' : 'danger'}>{metText(m, m.value(d))}</StatusPill>
+            </span>
+            <span className="kpi__note">{num(m.part(d))} / {num(m.base(d))} {m.counts}</span>
+          </div>
           <ReactECharts
             aria-hidden="true"
             style={{ height: 220 }}
@@ -130,7 +130,7 @@ function TrendPanel({ m, d }: { m: Metric; d?: Effectiveness }) {
           />
           <div className="chart-legend" aria-hidden="true">
             <span><i className="swatch swatch--line" style={{ background: C.sent }} /> Tỷ lệ trong ngày</span>
-            <span><i className="swatch swatch--line nt-dash" /> Mục tiêu {targetText(m)}</span>
+            <span><i className="swatch swatch--line nt-dash" /> Mục tiêu</span>
           </div>
           <p className="nt-chart-summary">
             {miss.length === 0 ? 'Cả 30 ngày đều đạt mục tiêu.' : `${miss.length}/30 ngày chưa đạt mục tiêu.`}
